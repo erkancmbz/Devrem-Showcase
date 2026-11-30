@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Asenkron Makine (İndüksiyon Motoru) Laboratuvarı | EEM Rehber</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --bg-panel: rgba(15, 23, 42, 0.95);
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-cyan: #38bdf8;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-purple: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* Modern Koyu Tema İnce Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.25) rgba(15, 23, 42, 0.6);
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        /* Üst Menü */
+        .header-bar {
+            height: 56px;
+            background: rgba(15, 23, 42, 0.96);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 12px; }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .back-btn:hover {
+            color: #fff;
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-cyan);
+        }
+
+        .title-group h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .title-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .header-right { display: flex; align-items: center; gap: 8px; }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .mode-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+        .mode-btn.active {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        /* Hız Seçici Buton Grubu */
+        .speed-control-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-color);
+            padding: 3px 6px;
+            border-radius: 8px;
+        }
+
+        .speed-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 3px 7px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .speed-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .speed-btn.active {
+            background: var(--accent-cyan);
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        /* Ana Grid Layout */
+        .workspace-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 370px 1fr 390px;
+            height: calc(100vh - 56px);
+            position: relative;
+            overflow: hidden;
+            transition: grid-template-columns 0.3s ease;
+        }
+
+        .workspace-container.collapse-left {
+            grid-template-columns: 0px 1fr 390px;
+        }
+        .workspace-container.collapse-right {
+            grid-template-columns: 370px 1fr 0px;
+        }
+        .workspace-container.collapse-both {
+            grid-template-columns: 0px 1fr 0px;
+        }
+
+        /* Sol ve Sağ Paneller */
+        .left-sidebar, .right-sidebar {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 20;
+            transition: opacity 0.2s;
+        }
+        .left-sidebar { border-right: 1px solid var(--border-color); }
+        .right-sidebar { border-left: 1px solid var(--border-color); }
+
+        .workspace-container.collapse-left .left-sidebar,
+        .workspace-container.collapse-both .left-sidebar {
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .workspace-container.collapse-right .right-sidebar,
+        .workspace-container.collapse-both .right-sidebar {
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Açılabilir / Katlanabilir Akordeon Bölümler */
+        .panel-accordion-section {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-accordion-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(15, 23, 42, 0.5);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+        .panel-accordion-header:hover {
+            background: rgba(30, 41, 59, 0.7);
+        }
+
+        .panel-accordion-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .accordion-chevron {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: transform 0.25s ease;
+        }
+        .panel-accordion-section.collapsed .accordion-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .panel-accordion-body {
+            padding: 14px 16px;
+            display: block;
+        }
+        .panel-accordion-section.collapsed .panel-accordion-body {
+            display: none;
+        }
+
+        /* 5 ÇALIŞMA DURUMU HIZLI BUTONLARI */
+        .regime-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .regime-btn {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(30, 41, 59, 0.4);
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .regime-btn:hover {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.4);
+            color: #fff;
+        }
+        .regime-btn.active {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(56, 189, 248, 0.15));
+            border-color: var(--accent-cyan);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
+        }
+        .regime-badge {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Rejim Dinamik Bilgi Kartı */
+        .regime-info-card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 0.72rem;
+            line-height: 1.45;
+            color: #cbd5e1;
+        }
+
+        /* MOTOR ETİKETİ / PLAKA MODALI (NAMEPLATE) */
+        .nameplate-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #64748b;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        .nameplate-header {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .nameplate-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: #94a3b8;
+            margin-bottom: 3px;
+        }
+        .nameplate-row span:last-child {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Parametre Grupları */
+        .param-group { margin-bottom: 12px; }
+        .param-group:last-child { margin-bottom: 0; }
+
+        .param-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .param-val {
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .range-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #1e293b;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+
+        /* Katman Tikleri (Checkboxes) */
+        .layer-toggle-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .layer-checkbox-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            background: rgba(30, 41, 59, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .layer-checkbox-item:hover {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.3);
+        }
+
+        .layer-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .layer-color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .layer-checkbox-input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--accent-cyan);
+        }
+
+        /* Rotor Tipi & Kutup Sayısı Butonları */
+        .pill-toggle-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .pill-toggle-btn {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            font-family: var(--font-main);
+        }
+
+        .pill-toggle-btn:hover {
+            color: #fff;
+            background: rgba(56, 189, 248, 0.15);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .pill-toggle-btn.active {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #fff;
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+        }
+
+        /* 3D Viewport */
+        .viewport-center {
+            position: relative;
+            background: radial-gradient(circle at center, #172554 0%, #060b13 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #webgl-canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* Panel Aç/Kapa Düğmeleri */
+        .sidebar-toggle-btn {
+            position: absolute;
+            top: 14px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 30;
+            transition: all 0.2s;
+            backdrop-filter: blur(10px);
+        }
+        .sidebar-toggle-btn:hover {
+            color: #fff;
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-cyan);
+        }
+        .btn-toggle-left { left: 14px; }
+        .btn-toggle-right { right: 14px; }
+
+        /* Üst 3D HUD Araçları */
+        .viewport-hud {
+            position: absolute;
+            top: 14px;
+            left: 56px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 5px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .hud-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+        .hud-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+        .hud-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+        }
+
+        /* Hız ve Telemetri Alt HUD */
+        .speed-overlay-hud {
+            position: absolute;
+            bottom: 16px;
+            left: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.90);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .speed-hud-item { text-align: center; }
+        .speed-hud-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .speed-hud-val {
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .speed-hud-val.cyan { color: var(--accent-cyan); }
+        .speed-hud-val.green { color: var(--accent-green); }
+        .speed-hud-val.amber { color: var(--accent-amber); }
+        .speed-hud-val.rose { color: var(--accent-rose); }
+
+        /* Sağ Panel */
+        .tab-nav {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .tab-nav-btn {
+            flex: 1;
+            padding: 12px 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tab-nav-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .tab-content {
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .tab-content.active { display: flex; }
+
+        .chart-box {
+            background: rgba(10, 16, 28, 0.85);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .chart-box-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        canvas.chart-canvas {
+            width: 100%;
+            height: 180px;
+            display: block;
+        }
+
+        .formula-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+        .formula-card.amber { border-left-color: var(--accent-amber); }
+        .formula-card.green { border-left-color: var(--accent-green); }
+        .formula-card.rose { border-left-color: var(--accent-rose); }
+
+        .formula-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .formula-eq {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #38bdf8;
+            background: rgba(2, 132, 199, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .formula-desc {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .power-flow-bar {
+            display: flex;
+            height: 14px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 8px;
+            background: #1e293b;
+        }
+        .power-segment {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .seg-pcu1 { background: #f43f5e; }
+        .seg-pcu2 { background: #f59e0b; }
+        .seg-pmech { background: #10b981; }
+
+        @media (max-width: 1200px) {
+            .workspace-container { grid-template-columns: 320px 1fr 340px; }
+        }
+        @media (max-width: 900px) {
+            .workspace-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr auto;
+                height: auto;
+                overflow-y: auto;
+            }
+            .viewport-center { height: 460px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-bar">
+        <div class="header-left">
+            <a href="../index.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i> EEM Rehber'e Dön
+            </a>
+            <div class="title-group">
+                <h1>
+                    <i class="fas fa-fan" style="color:var(--accent-cyan);"></i>
+                    3D Asenkron Makine (İndüksiyon Motoru) Laboratuvarı
+                </h1>
+            </div>
+            <span class="title-badge">5 Çalışma Rejimi & Plaka Analizörü</span>
+        </div>
+
+        <div class="header-right">
+            <!-- Hız Seçici -->
+            <div class="speed-control-group" title="Animasyon & Döner Alan Hızı">
+                <span style="font-size:0.72rem; color:var(--text-muted); font-weight:600; padding:0 4px;"><i class="fas fa-gauge-high"></i> Hız:</span>
+                <button type="button" class="speed-btn" data-speed="0.2" onclick="setSimSpeed(0.2)" title="Ağır Çekim (0.2x)">0.2x</button>
+                <button type="button" class="speed-btn" data-speed="0.5" onclick="setSimSpeed(0.5)" title="Yarım Hız (0.5x)">0.5x</button>
+                <button type="button" class="speed-btn active" data-speed="1.0" onclick="setSimSpeed(1.0)" title="Normal Hız (1.0x)">1.0x</button>
+                <button type="button" class="speed-btn" data-speed="2.0" onclick="setSimSpeed(2.0)" title="Hızlı (2.0x)">2.0x</button>
+            </div>
+            <!-- Tek Kare İlerleme -->
+            <button type="button" class="mode-btn" id="btnStepFrame" onclick="stepFrame()" title="Kare Kare İlerle (Tek Adım)">
+                <i class="fas fa-step-forward"></i> Adım
+            </button>
+            <button type="button" class="mode-btn" id="btnPlayPause" onclick="togglePlayPause()" title="Durdur / Başlat (Kısayol: Space)">
+                <i class="fas fa-pause"></i> Simülasyonu Duraklat
+            </button>
+            <button type="button" class="mode-btn" onclick="resetDefaults()">
+                <i class="fas fa-undo"></i> Sıfırla
+            </button>
+        </div>
+    </header>
+
+    <main class="workspace-container" id="mainWorkspace">
+
+        <!-- SOL PANEL: AKORDEON MENÜLER -->
+        <aside class="left-sidebar" id="leftSidebar">
+
+            <!-- 1. BÖLÜM: 5 KLASİK ÇALIŞMA DURUMU HIZLI SEÇİCİ -->
+            <div class="panel-accordion-section" id="secRegimes">
+                <div class="panel-accordion-header" onclick="toggleAccordion('secRegimes')">
+                    <div class="panel-accordion-title">
+                        <i class="fas fa-tachometer-alt"></i> 5 Çalışma Rejimi (Otomatik)
+                    </div>
+                    <i class="fas fa-chevron-down accordion-chevron"></i>
+                </div>
+                <div class="panel-accordion-body">
+                    <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:8px;">
+                        🎯 <b>Bir duruma tıklayarak</b> makinenin tepkisini 3D olarak görün:
+                    </div>
+
+                    <div class="regime-grid">
+                        <button type="button" class="regime-btn" id="btnRegimeNoLoad" onclick="setOperatingRegime('noload')">
+                            <span>1. Boşta Çalışma Rejimi</span>
+                            <span class="regime-badge" style="color:var(--accent-cyan);">s ≈ 0</span>
+                        </button>
+
+                        <button type="button" class="regime-btn active" id="btnRegimeNominal" onclick="setOperatingRegime('nominal')">
+                            <span>2. Nominal Motor Rejimi</span>
+                            <span class="regime-badge" style="color:var(--accent-green);">s = %4</span>
+                        </button>
+
+                        <button type="button" class="regime-btn" id="btnRegimeBreakdown" onclick="setOperatingRegime('breakdown')">
+                            <span>3. Devrilme (Tepe Tork)</span>
+                            <span class="regime-badge" style="color:var(--accent-amber);">s = sk (%16.5)</span>
+                        </button>
+
+                        <button type="button" class="regime-btn" id="btnRegimeLocked" onclick="setOperatingRegime('locked')">
+                            <span>4. Kilitli Rotor (Kalkış)</span>
+                            <span class="regime-badge" style="color:var(--accent-rose);">s = 1.0 (nr=0)</span>
+                        </button>
+
+                        <button type="button" class="regime-btn" id="btnRegimeGenerator" onclick="setOperatingRegime('generator')">
+                            <span>5. Asenkron Jeneratör Rejimi</span>
+                            <span class="regime-badge" style="color:var(--accent-purple);">s &lt; 0 (nr &gt; ns)</span>
+                        </button>
+                    </div>
+
+                    <!-- REJİM DETAYLI ANLATIM KUTUSU -->
+                    <div class="regime-info-card" id="regimeDescriptionBox">
+                        <b style="color:var(--accent-green);" id="lblRegimeTitle">2. Nominal Motor Rejimi (0 &lt; s &lt; sk):</b><br>
+                        <span id="lblRegimeText">Makine şebekeden aktif güç çekerek milinde mekanik güç üretir. Rotor senkron alanın hemen arkasından döner. Kararlı ve güvenli çalışma bölgesidir.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. BÖLÜM: DİREKT KAYMA (SLIP) & PLAKA GİRDİLERİ -->
+            <div class="panel-accordion-section" id="secNameplate">
+                <div class="panel-accordion-header" onclick="toggleAccordion('secNameplate')">
+                    <div class="panel-accordion-title">
+                        <i class="fas fa-id-card"></i> Plaka & Kayma (s) Kontrolü
+                    </div>
+                    <i class="fas fa-chevron-down accordion-chevron"></i>
+                </div>
+                <div class="panel-accordion-body">
+                    
+                    <!-- MOTOR PLAKASI KARTI -->
+                    <div class="nameplate-box">
+                        <div class="nameplate-header">
+                            <span>⚡ 3~ ASENKRON MOTOR</span>
+                            <span id="npRating">4.0 kW • 50 Hz</span>
+                        </div>
+                        <div class="nameplate-row">
+                            <span>Gerilim (Δ / Y):</span>
+                            <span>230 V / 400 V</span>
+                        </div>
+                        <div class="nameplate-row">
+                            <span>Nominal Akım:</span>
+                            <span id="npCurrent">8.5 A</span>
+                        </div>
+                        <div class="nameplate-row">
+                            <span>Güç Faktörü (cos φ):</span>
+                            <span id="npCosPhi">0.85 (φ = 31.8°)</span>
+                        </div>
+                        <div class="nameplate-row">
+                            <span>Nominal Devir (nn):</span>
+                            <span id="npSpeed">1440 d/d (s=%4)</span>
+                        </div>
+                    </div>
+
+                    <!-- DİREKT KAYMA SLIDERI -->
+                    <div class="param-group">
+                        <div class="param-header">
+                            <span style="font-weight:700; color:var(--accent-cyan);">Dinamik Kayma (s) Ayarı</span>
+                            <span class="param-val" id="valCustomSlip">%4.00</span>
+                        </div>
+                        <input type="range" class="range-slider" id="sliderSlip" min="-0.10" max="1.20" step="0.005" value="0.04" oninput="onCustomSlipChange(this.value)">
+                        <div style="display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text-muted); margin-top:4px;">
+                            <span>Jeneratör (s&lt;0)</span>
+                            <span>s=0 (ns)</span>
+                            <span>s=sk</span>
+                            <span>s=1 (Duruş)</span>
+                        </div>
+                    </div>
+
+                    <!-- GÜÇ FAKTÖRÜ & FAZ FARKI AYARI -->
+                    <div class="param-group">
+                        <div class="param-header">
+                            <span>Güç Faktörü (cos φ)</span>
+                            <span class="param-val" id="valCosPhi">0.85 (31.8°)</span>
+                        </div>
+                        <input type="range" class="range-slider" id="sliderCosPhi" min="0.10" max="1.0" step="0.01" value="0.85" oninput="updateNameplateSettings()">
+                    </div>
+
+                    <!-- MEKANİK YÜK TORKU -->
+                    <div class="param-group">
+                        <div class="param-header">
+                            <span>Uygulanan Yük Torku (T_L)</span>
+                            <span class="param-val" id="valLoadTorque">25.0 Nm</span>
+                        </div>
+                        <input type="range" class="range-slider" id="sliderLoadTorque" min="0" max="80" step="1" value="25" oninput="updateParams()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. BÖLÜM: ROTOR - STATOR AYRIŞTIRMA (EXPLODED VIEW) -->
+            <div class="panel-accordion-section" id="secExplode">
+                <div class="panel-accordion-header" onclick="toggleAccordion('secExplode')">
+                    <div class="panel-accordion-title">
+                        <i class="fas fa-arrows-alt-h"></i> Rotor - Stator Ayrıştırma
+                    </div>
+                    <i class="fas fa-chevron-down accordion-chevron"></i>
+                </div>
+                <div class="panel-accordion-body">
+                    <div class="param-header">
+                        <span style="font-weight:600; color:#fff;">Rotoru Dışarı Çıkar</span>
+                        <span class="param-val" id="valExplodeDist">0 cm</span>
+                    </div>
+                    <input type="range" class="range-slider" id="sliderExplode" min="0" max="100" value="0" oninput="updateExplosion(this.value)">
+                    <div style="display:flex; justify-content:space-between; margin-top:8px;">
+                        <button type="button" class="mode-btn" style="padding:4px 8px; font-size:0.7rem;" onclick="setExplodePreset(0)">İç İçe (0)</button>
+                        <button type="button" class="mode-btn" style="padding:4px 8px; font-size:0.7rem;" onclick="setExplodePreset(50)">Yarı Ayrık</button>
+                        <button type="button" class="mode-btn" style="padding:4px 8px; font-size:0.7rem;" onclick="setExplodePreset(100)">Tam Ayrık 🚀</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. BÖLÜM: PARÇA & KATMAN GÖRÜNÜRLÜK TİKLERİ -->
+            <div class="panel-accordion-section" id="secLayers">
+                <div class="panel-accordion-header" onclick="toggleAccordion('secLayers')">
+                    <div class="panel-accordion-title">
+                        <i class="fas fa-eye"></i> Parça Görünürlük Tikleri
+                    </div>
+                    <i class="fas fa-chevron-down accordion-chevron"></i>
+                </div>
+                <div class="panel-accordion-body">
+                    <div class="layer-toggle-grid">
+                        <label class="layer-checkbox-item">
+                            <div class="layer-checkbox-label">
+                                <div class="layer-color-dot" style="background:#1e3a8a;"></div>
+                                <span>Dış Döküm Gövde & Kanatlar</span>
+                            </div>
+                            <input type="checkbox" class="layer-checkbox-input" id="chkFrame" checked onchange="toggleLayer('frame', this.checked)">
+                        </label>
+
+                        <label class="layer-checkbox-item">
+                            <div class="layer-checkbox-label">
+                                <div class="layer-color-dot" style="background:#64748b;"></div>
+                                <span>Stator Saç Nüvesi (Demir)</span>
+                            </div>
+                            <input type="checkbox" class="layer-checkbox-input" id="chkStatorCore" checked onchange="toggleLayer('statorCore', this.checked)">
+                        </label>
+
+                        <label class="layer-checkbox-item">
+                            <div class="layer-checkbox-label">
+                                <div class="layer-color-dot" style="background:#ef4444;"></div>
+                                <span>Stator Sargıları (R, S, T)</span>
+                            </div>
+                            <input type="checkbox" class="layer-checkbox-input" id="chkCoils" checked onchange="toggleLayer('coils', this.checked)">
+                        </label>
+
+                        <div style="display:flex; gap:6px; margin: 2px 0 4px 24px;">
+                            <label style="font-size:0.7rem; color:#ef4444; display:flex; align-items:center; gap:4px; cursor:pointer;">
+                                <input type="checkbox" checked id="chkPhaseR" onchange="togglePhase('R', this.checked)"> R (Kırmızı)
+                            </label>
+                            <label style="font-size:0.7rem; color:#facc15; display:flex; align-items:center; gap:4px; cursor:pointer;">
+                                <input type="checkbox" checked id="chkPhaseS" onchange="togglePhase('S', this.checked)"> S (Sarı)
+                            </label>
+                            <label style="font-size:0.7rem; color:#38bdf8; display:flex; align-items:center; gap:4px; cursor:pointer;">
+                                <input type="checkbox" checked id="chkPhaseT" onchange="togglePhase('T', this.checked)"> T (Mavi)
+                            </label>
+                        </div>
+
+                        <label class="layer-checkbox-item">
+                            <div class="layer-checkbox-label">
+                                <div class="layer-color-dot" style="background:#475569;"></div>
+                                <span>Rotor Lamine Saç Göbeği</span>
+                            </div>
+                            <input type="checkbox" class="layer-checkbox-input" id="chkRotorCore" checked onchange="toggleLayer('rotorCore', this.checked)">
+                        </label>
+
+                        <label class="layer-checkbox-item">
+                            <div class="layer-checkbox-label">
+                                <div class="layer-color-dot" style="background:#f59e0b;"></div>
+                                <span id="lblRotorBars">Sincap Kafes Çubukları & Bilezik</span>
+                            </div>
+                            <input type="checkbox" class="layer-checkbox-input" id="chkRotorBars" checked onchange="toggleLayer('rotorBars', this.checked)">
+                        </label>
+
+                        <label class="layer-checkbox-item">
+                            <div class="layer-checkbox-label">
+                                <div class="layer-color-dot" style="background:#e2e8f0;"></div>
+                                <span>Çelik Mil (Şaft)</span>
+                            </div>
+                            <input type="checkbox" class="layer-checkbox-input" id="chkShaft" checked onchange="toggleLayer('shaft', this.checked)">
+                        </label>
+
+                        <label class="layer-checkbox-item">
+                            <div class="layer-checkbox-label">
+                                <div class="layer-color-dot" style="background:#38bdf8;"></div>
+                                <span>Dönen Manyetik Alan (RMF)</span>
+                            </div>
+                            <input type="checkbox" class="layer-checkbox-input" id="chkField" checked onchange="toggleLayer('field', this.checked)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. BÖLÜM: MAKİNE & ROTOR TİPİ SEÇİMİ -->
+            <div class="panel-accordion-section" id="secMcuSettings">
+                <div class="panel-accordion-header" onclick="toggleAccordion('secMcuSettings')">
+                    <div class="panel-accordion-title">
+                        <i class="fas fa-cogs"></i> Rotor Tipi & Kutup Ayarı
+                    </div>
+                    <i class="fas fa-chevron-down accordion-chevron"></i>
+                </div>
+                <div class="panel-accordion-body">
+                    <div class="pill-toggle-group">
+                        <button type="button" class="pill-toggle-btn active" id="btnRotorCage" onclick="setRotorType('cage')">
+                            <i class="fas fa-bars"></i> Sincap Kafesli
+                        </button>
+                        <button type="button" class="pill-toggle-btn" id="btnRotorWound" onclick="setRotorType('wound')">
+                            <i class="fas fa-circle-notch"></i> Bilezikli
+                        </button>
+                    </div>
+
+                    <div class="param-group" style="margin-top:10px;">
+                        <div class="param-header">
+                            <span>Kutup Sayısı (2p)</span>
+                            <span class="param-val" id="valPoles">4 Kutup</span>
+                        </div>
+                        <div class="pill-toggle-group" style="grid-template-columns: repeat(4, 1fr);">
+                            <button type="button" class="pill-toggle-btn" onclick="setPoles(2)">2</button>
+                            <button type="button" class="pill-toggle-btn active" onclick="setPoles(4)">4</button>
+                            <button type="button" class="pill-toggle-btn" onclick="setPoles(6)">6</button>
+                            <button type="button" class="pill-toggle-btn" onclick="setPoles(8)">8</button>
+                        </div>
+                    </div>
+
+                    <!-- BİLEZİKLİ (SARGILI) ROTOR HARİCİ REOSTA AYARI -->
+                    <div id="woundRotorSettings" style="display: none; margin-top: 14px; padding: 12px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px;">
+                        <div class="param-header">
+                            <span style="color: #fbbf24; font-weight: 600;"><i class="fas fa-sliders-h"></i> Harici Reosta (R_ext)</span>
+                            <span class="param-val" id="valRext" style="color: #fbbf24; font-weight: 700;">0.00 Ω</span>
+                        </div>
+                        <input type="range" class="control-slider" id="sliderRext" min="0.0" max="3.0" step="0.1" value="0.0" oninput="updateRext(this.value)" style="margin-top: 6px;">
+                        <div style="font-size: 11px; color: #cbd5e1; margin-top: 8px; line-height: 1.4;">
+                            <strong style="color: #f59e0b;">EE Bilgisi:</strong> Bilezikli motorda harici reosta ile rotor devresine direnç eklenir. Böylece devrilme kayması <code style="color:#fbbf24; background:rgba(0,0,0,0.3); padding:1px 4px; border-radius:3px;">s_k = s_k0 · (R2 + R_ext) / R2</code> bağıntısıyla kalkış anına (<code style="color:#fbbf24;">s = 1.0</code>) kaydırılarak, motorun şebekeden aşırı akım çekmeden <strong style="color:#38bdf8;">Maksimum Devrilme Torkuyla (Mk)</strong> kalkması sağlanır!
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 12px; padding: 10px; background: rgba(56, 189, 248, 0.06); border: 1px dashed rgba(56, 189, 248, 0.25); border-radius: 8px; font-size: 11px; color: #94a3b8; line-height: 1.4;">
+                        <strong style="color:#38bdf8;"><i class="fas fa-info-circle"></i> Temel Elektrik İlkesi:</strong> Sincap kafesli ve bilezikli asenkron makinelerin <strong>STATORLARI TAMAMEN AYNIDIR</strong> (3 fazlı alternatif akımla döner manyetik alan üreten aynı sac nüve ve dağıtılmış sargılar). İki makine arasındaki bütün fiziksel ve elektriksel fark <strong>ROTOR</strong> yapısındadır!
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ORTA BÖLÜM: 3D VIEWPORT -->
+        <section class="viewport-center">
+            
+            <div id="webgl-canvas-container"></div>
+
+            <!-- Yan Panelleri Açıp Kapatma Butonları -->
+            <button type="button" class="sidebar-toggle-btn btn-toggle-left" onclick="toggleSidebar('left')" title="Sol Menüyü Aç/Kapat">
+                <i class="fas fa-bars"></i>
+            </button>
+            <button type="button" class="sidebar-toggle-btn btn-toggle-right" onclick="toggleSidebar('right')" title="Sağ Telemetriyi Aç/Kapat">
+                <i class="fas fa-chart-line"></i>
+            </button>
+
+            <!-- Hızlı Kamera ve Görünüm Düğmeleri -->
+            <div class="viewport-hud">
+                <button type="button" class="hud-btn active" id="btnViewCutaway" onclick="toggleCutaway()">
+                    <i class="fas fa-cut"></i> Çeyrek Kesit
+                </button>
+                <button type="button" class="hud-btn" id="btnViewOnlyCoils" onclick="showOnlyCoilsPreset()">
+                    <i class="fas fa-layer-group"></i> Sadece Sargılar
+                </button>
+                <button type="button" class="hud-btn" id="btnViewOnlyCage" onclick="showOnlyCagePreset()">
+                    <i class="fas fa-bars"></i> Sadece Kafes
+                </button>
+                <button type="button" class="hud-btn" onclick="resetCamera()">
+                    <i class="fas fa-camera"></i> Kamera
+                </button>
+            </div>
+
+            <!-- Alt Telemetri HUD -->
+            <div class="speed-overlay-hud">
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Senkron Hız (ns)</div>
+                    <div class="speed-hud-val cyan" id="hudNs">1500 d/d</div>
+                </div>
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Rotor Hızı (nr)</div>
+                    <div class="speed-hud-val green" id="hudNr">1440 d/d</div>
+                </div>
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Kayma (s)</div>
+                    <div class="speed-hud-val amber" id="hudSlip">%4.00</div>
+                </div>
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Rotor Frekansı (fr)</div>
+                    <div class="speed-hud-val rose" id="hudFr">2.00 Hz</div>
+                </div>
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Mil Torku (T)</div>
+                    <div class="speed-hud-val cyan" id="hudTorque">25.0 Nm</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SAĞ PANEL: TELEMETRİ & FORMÜLLER -->
+        <aside class="right-sidebar" id="rightSidebar">
+            
+            <nav class="tab-nav">
+                <button type="button" class="tab-nav-btn active" onclick="switchRightTab('telemetry', this)">
+                    <i class="fas fa-chart-line"></i> Tork & Telemetri
+                </button>
+                <button type="button" class="tab-nav-btn" onclick="switchRightTab('formulas', this)">
+                    <i class="fas fa-compass"></i> Formül Pusulası
+                </button>
+                <button type="button" class="tab-nav-btn" onclick="switchRightTab('winding', this)">
+                    <i class="fas fa-layer-group"></i> Kovuk / Sarım
+                </button>
+            </nav>
+
+            <div class="tab-content active" id="tab-telemetry">
+                <div class="chart-box">
+                    <div class="chart-box-title">
+                        <span>Tork - Hız Karakteristiği (T - n)</span>
+                        <span style="color:var(--accent-cyan); font-size:0.7rem;">Canlı Nokta</span>
+                    </div>
+                    <canvas id="torqueChartCanvas" class="chart-canvas"></canvas>
+                </div>
+
+                <div class="chart-box">
+                    <div class="chart-box-title">
+                        <span>Güç Dağılım Dengesi (Power Flow)</span>
+                        <span id="txtEfficiency" style="color:var(--accent-green); font-weight:700;">Verim: %88.5</span>
+                    </div>
+                    <div class="power-flow-bar">
+                        <div class="power-segment seg-pcu1" id="barPcu1" title="Stator Bakır Kaybı (Pcu1)" style="width: 5%;"></div>
+                        <div class="power-segment seg-pcu2" id="barPcu2" title="Rotor Bakır Kaybı (Pcu2 = s * Pgap)" style="width: 4%;"></div>
+                        <div class="power-segment seg-pmech" id="barPmech" title="Mekanik Mil Gücü (Pmech)" style="width: 91%;"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.7rem; color:var(--text-muted);">
+                        <span><span style="color:#f43f5e;">■</span> P_cu1: <b id="valPcu1">210W</b></span>
+                        <span><span style="color:#f59e0b;">■</span> P_cu2: <b id="valPcu2">168W</b></span>
+                        <span><span style="color:#10b981;">■</span> P_mil: <b id="valPmech">3.77kW</b></span>
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-name">
+                        <span>Devrilme Kayması & Torku (Kloss)</span>
+                        <span style="color:var(--accent-amber);" id="valSk">s_k = 0.165</span>
+                    </div>
+                    <div class="formula-desc">
+                        Maksimum Tork (Devrilme): <b id="valTk" style="color:#fff;">62.4 Nm</b><br>
+                        Kalkış Torku (s=1): <b id="valTstart" style="color:#fff;">28.6 Nm</b><br>
+                        Kalkış Akımı Oranı: <b style="color:var(--accent-rose);">Ik / In ≈ 5.8 kat</b>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-formulas">
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
+                    🎓 <b>Sınav & Laboratuvar Pusulası:</b> Hangi bilgi verildiğinde ne ile ne bulunur?
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-name">
+                        <span>1. Senkron Hız Formülü</span>
+                        <span>[d/d - rpm]</span>
+                    </div>
+                    <div class="formula-eq">ns = (120 · f) / 2p = (60 · f) / p</div>
+                    <div class="formula-desc">
+                        <b>Nereden bulunur?</b> Şebeke frekansı (f) ve motorun kutup sayısı (2p) bilindiğinde stator döner alanının hızı hesaplanır.
+                    </div>
+                </div>
+
+                <div class="formula-card amber">
+                    <div class="formula-name">
+                        <span>2. Kayma (Slip) Formülü</span>
+                        <span>[Birim Yok / %]</span>
+                    </div>
+                    <div class="formula-eq">s = (ns - nr) / ns</div>
+                    <div class="formula-desc">
+                        <b>Nereden bulunur?</b> Senkron hız ile rotor mil devri (nr) arasındaki bağıl hız farkının senkron hıza oranıdır. Boşta s ≈ 0, kilitli rotorda s = 1'dir.
+                    </div>
+                </div>
+
+                <div class="formula-card green">
+                    <div class="formula-name">
+                        <span>3. Rotor Frekansı Formülü</span>
+                        <span>[Hz]</span>
+                    </div>
+                    <div class="formula-eq">fr = s · f</div>
+                    <div class="formula-desc">
+                        <b>Nereden bulunur?</b> Rotor sargılarında indüklenen gerilim ve akımın frekansıdır. Normal çalışma kaymasında (s=%4) 50Hz şebekede fr = 2 Hz gibi çok düşük bir değerdedir!
+                    </div>
+                </div>
+
+                <div class="formula-card rose">
+                    <div class="formula-name">
+                        <span>4. Rotor Bakır Kaybı & Güç Bağıntısı</span>
+                        <span>[Watt]</span>
+                    </div>
+                    <div class="formula-eq">Pcu2 = s · Pgap &nbsp;|&nbsp; Pmech = (1 - s) · Pgap</div>
+                    <div class="formula-desc">
+                        <b>Hava aralığı gücü (Pgap)</b> rotora aktarılan güçtür. Bunun tam 's' kadarı rotorda ısıya (Pcu2) dönüşür, '(1-s)' kadarı ise mekanik mile aktarılır.
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-name">
+                        <span>5. Kloss Tork Formülü</span>
+                        <span>[Nm]</span>
+                    </div>
+                    <div class="formula-eq">T / Tk = 2 / ( (s / sk) + (sk / s) )</div>
+                    <div class="formula-desc">
+                        <b>Stator direnci R1 ihmal edildiğinde:</b> Herhangi bir kaymadaki torku (T), devrilme torku (Tk) ve devrilme kayması (sk) cinsinden hesaplamak için kullanılır.
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-winding">
+                <div class="formula-card">
+                    <div class="formula-name">
+                        <span>Kutup Başına Faz Başına Kovuk (q)</span>
+                        <span id="cardValQ" style="color:var(--accent-cyan);">q = 3</span>
+                    </div>
+                    <div class="formula-eq">q = S1 / (2p · m)</div>
+                </div>
+
+                <div class="formula-card amber">
+                    <div class="formula-name">
+                        <span>Elektriksel Kovuk Açısı (γ)</span>
+                        <span id="cardValGamma" style="color:var(--accent-amber);">γ = 20.0°</span>
+                    </div>
+                    <div class="formula-eq">γ = (p · 360°) / S1</div>
+                </div>
+
+                <div class="formula-card green">
+                    <div class="formula-name">
+                        <span>Dağıtım Faktörü (kd)</span>
+                        <span id="cardValKd" style="color:var(--accent-green);">kd = 0.960</span>
+                    </div>
+                    <div class="formula-eq">kd = sin(q · γ / 2) / [ q · sin(γ / 2) ]</div>
+                </div>
+
+                <div class="formula-card rose">
+                    <div class="formula-name">
+                        <span>Toplam Sarım Faktörü (kw)</span>
+                        <span id="cardValKw" style="color:var(--accent-rose);">kw = kd · kp ≈ 0.960</span>
+                    </div>
+                    <div class="formula-eq">kw = kd · kp = kd · sin(y / τ · 90°)</div>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <script>
+        var params = {
+            f: 50,
+            poles: 4,
+            V: 230,
+            slots: 36,
+            loadTorque: 25.0,
+            rotorType: 'cage',
+            Rext: 0.0,
+            cosPhi: 0.85,
+            Pn: 4000, // 4 kW
+            R1: 0.8,
+            X1: 1.5,
+            R2_base: 0.7,
+            X2: 1.4,
+            Xm: 35.0
+        };
+
+        var layers = {
+            frame: true,
+            statorCore: true,
+            coils: true,
+            phaseR: true,
+            phaseS: true,
+            phaseT: true,
+            rotorCore: true,
+            rotorBars: true,
+            shaft: true,
+            field: true
+        };
+
+        var state = {
+            isRunning: true,
+            isCutaway: true,
+            simSpeed: 1.0,
+            currentRegime: 'nominal', // 'noload', 'nominal', 'breakdown', 'locked', 'generator'
+            manualSlip: false,
+            explosionDist: 0.0,
+            ns: 1500,
+            nr: 1440,
+            slip: 0.04,
+            fr: 2.0,
+            torque: 25.0,
+            sk: 0.165,
+            Tk: 62.4,
+            Tstart: 28.6,
+            Pgap: 4140,
+            Pcu1: 210,
+            Pcu2: 168,
+            Pmech: 3770,
+            efficiency: 88.5,
+            time: 0
+        };
+
+        var regimeDetails = {
+            'noload': {
+                title: '1. Boşta Çalışma Rejimi (s ≈ 0, nr ≈ ns):',
+                text: 'Rotor senkron hıza çok yakın döner (1495 d/d). Bağıl hareket neredeyse sıfırdır (Δv≈0). Sargılarda indüklenen gerilim ve rotor akımı sıfıra yakındır. Üretilen tork sadece sürtünme kayıplarını karşılar.',
+                badge: 's ≈ 0.003'
+            },
+            'nominal': {
+                title: '2. Nominal Motor Rejimi (0 < s < sk):',
+                text: 'Makine şebekeden aktif güç çekerek milinde mekanik güç üretir. Rotor senkron alanın hemen arkasından döner. Kararlı ve güvenli çalışma bölgesidir.',
+                badge: 's = %4.0'
+            },
+            'breakdown': {
+                title: '3. Devrilme / Maksimum Tepe Tork Noktası (s = sk):',
+                text: 'Makinenin üretebileceği sınır tepe tork noktasıdır (Tk ≈ 62.4 Nm). Yük bu torku 1 gram dahi aşarsa motor hızla bayılır ve kilitli rotor durumuna düşer!',
+                badge: 's = sk (%16.5)'
+            },
+            'locked': {
+                title: '4. Kilitli Rotor / Kalkış Anı (s = 1.0, nr = 0):',
+                text: 'Rotor hareketsizdir (nr = 0). Döner alan rotoru maksimum hızla keser (fr = 50 Hz). Aşırı yüksek kalkış akımı (In\'in 5-7 katı) çekilir. Eğer uzun sürerse sargılar yanar!',
+                badge: 's = 1.0 (nr = 0)'
+            },
+            'generator': {
+                title: '5. Asenkron Jeneratör Rejimi (s < 0, nr > ns):',
+                text: 'Rotor, dış bir türbin (rüzgar/hidro) tarafından senkron hızın üzerinde döndürülür (örn. 1575 d/d). Kayma ve tork negatif olur! Makine şebekeye aktif elektrik gücü basar!',
+                badge: 's = -%5.0 (nr > ns)'
+            }
+        };
+
+        var scene, camera, renderer, controls;
+        var motorGroup;
+        var statorGroup, statorFrameGroup, statorCoreGroup, statorCoilsGroup;
+        var rotorGroup, rotorCoreGroup, rotorBarsGroup, shaftGroup;
+        var fieldGroup, fieldParticles = [];
+        var coilMeshList = [];
+
+        function init3D() {
+            var container = document.getElementById('webgl-canvas-container');
+            var width = container.clientWidth;
+            var height = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a101d);
+
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+            camera.position.set(4.5, 3.4, 5.2);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxDistance = 16;
+            controls.minDistance = 2.0;
+            controls.target.set(0, 0, 0);
+
+            var ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+
+            var keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+            keyLight.position.set(6, 8, 6);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            var fillLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+            fillLight.position.set(-6, -2, -4);
+            scene.add(fillLight);
+
+            var topRimLight = new THREE.DirectionalLight(0xf59e0b, 0.65);
+            topRimLight.position.set(0, 8, -5);
+            scene.add(topRimLight);
+
+            var gridHelper = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
+            gridHelper.position.y = -1.65;
+            scene.add(gridHelper);
+
+            buildModularMotor();
+
+            window.addEventListener('resize', onWindowResize);
+            animate();
+        }
+
+        /* 3D MOTOR MODELİ */
+        function buildModularMotor() {
+            if (motorGroup) scene.remove(motorGroup);
+
+            motorGroup = new THREE.Group();
+
+            statorGroup = new THREE.Group();
+            statorFrameGroup = new THREE.Group();
+            statorCoreGroup = new THREE.Group();
+            statorCoilsGroup = new THREE.Group();
+
+            rotorGroup = new THREE.Group();
+            rotorCoreGroup = new THREE.Group();
+            rotorBarsGroup = new THREE.Group();
+            shaftGroup = new THREE.Group();
+
+            fieldGroup = new THREE.Group();
+            fieldParticles = [];
+            coilMeshList = [];
+
+            var L = 2.4;
+            var cut = state.isCutaway;
+
+            // 1. DIŞ DÖKÜM GÖVDE
+            var outerR = 1.55;
+            var statorCoreR = 1.28;
+            var frameMat = new THREE.MeshStandardMaterial({
+                color: 0x1e3a8a,
+                metalness: 0.5,
+                roughness: 0.35,
+                side: THREE.DoubleSide
+            });
+
+            var frameGeo = new THREE.CylinderGeometry(outerR, outerR, L, 36, 1, false, cut ? Math.PI * 0.5 : 0, cut ? Math.PI * 1.5 : Math.PI * 2);
+            var frameMesh = new THREE.Mesh(frameGeo, frameMat);
+            frameMesh.rotation.x = Math.PI / 2;
+            statorFrameGroup.add(frameMesh);
+
+            // Soğutma Kanatçıkları
+            var finMat = new THREE.MeshStandardMaterial({ color: 0x172554, metalness: 0.6, roughness: 0.4 });
+            var finCount = 14;
+            for (var fi = 0; fi < finCount; fi++) {
+                var finAngle = (fi / finCount) * (cut ? Math.PI * 1.5 : Math.PI * 2) + (cut ? Math.PI * 0.5 : 0);
+                var finMesh = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, L), finMat);
+                finMesh.position.set((outerR + 0.1) * Math.cos(finAngle), (outerR + 0.1) * Math.sin(finAngle), 0);
+                finMesh.rotation.z = finAngle;
+                statorFrameGroup.add(finMesh);
+            }
+
+            // Motor Ayakları & Klemens Kutusu
+            var footMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.3 });
+            var foot1 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, L * 0.9), footMat);
+            foot1.position.set(-outerR * 0.85, -outerR - 0.05, 0);
+            statorFrameGroup.add(foot1);
+            var foot2 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, L * 0.9), footMat);
+            foot2.position.set(outerR * 0.85, -outerR - 0.05, 0);
+            statorFrameGroup.add(foot2);
+
+            var termBox = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 0.7), footMat);
+            termBox.position.set(0, outerR + 0.25, -0.3);
+            statorFrameGroup.add(termBox);
+
+            // 2. STATOR LAMİNE SAÇ ÇEKİRDEĞİ (DEMİR NÜVE)
+            var coreMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.25, side: THREE.DoubleSide });
+            var innerR = 0.95;
+            var coreGeo = new THREE.CylinderGeometry(statorCoreR, statorCoreR, L * 0.85, 36, 1, true, cut ? Math.PI * 0.5 : 0, cut ? Math.PI * 1.5 : Math.PI * 2);
+            var coreMesh = new THREE.Mesh(coreGeo, coreMat);
+            coreMesh.rotation.x = Math.PI / 2;
+            statorCoreGroup.add(coreMesh);
+
+            // 3. STATOR SARGILARI (R, S, T - GERÇEKÇİ DAĞITILMIŞ SARGILAR)
+            var phaseColors = [0xef4444, 0xfacc15, 0x38bdf8]; // R: Kırmızı, S: Sarı/Amber, T: Mavi/Camgöbeği
+            var phaseNames = ['R', 'S', 'T'];
+            var slotCount = params.slots;
+            var coilSpan = Math.round(slotCount / params.poles); // Bobin adımı (y = Q / 2p)
+
+            for (var si = 0; si < slotCount; si++) {
+                var sAngle = (si / slotCount) * Math.PI * 2;
+                if (cut && sAngle > 0 && sAngle < Math.PI * 0.5) continue;
+
+                var phaseIdx = si % 3;
+                var pCol = phaseColors[phaseIdx];
+                var pName = phaseNames[phaseIdx];
+
+                var coilMat = new THREE.MeshStandardMaterial({
+                    color: pCol,
+                    metalness: 0.45,
+                    roughness: 0.25,
+                    emissive: pCol,
+                    emissiveIntensity: 0.35
+                });
+
+                // Oluk içindeki iletken çubuk
+                var cMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, L * 0.92, 10), coilMat);
+                cMesh.rotation.x = Math.PI / 2;
+                cMesh.position.set(innerR * Math.cos(sAngle), innerR * Math.sin(sAngle), 0);
+                statorCoilsGroup.add(cMesh);
+
+                // Bobin başı yayları (End Windings - Ön ve Arka)
+                var nextAngle = ((si + 1) / slotCount) * Math.PI * 2;
+                var midAng = (sAngle + nextAngle) / 2;
+
+                var headFront = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.042, 8, 16, Math.PI), coilMat);
+                headFront.position.set(innerR * Math.cos(midAng), innerR * Math.sin(midAng), L * 0.46);
+                headFront.rotation.z = midAng + Math.PI / 2;
+                statorCoilsGroup.add(headFront);
+
+                var headBack = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.042, 8, 16, Math.PI), coilMat);
+                headBack.position.set(innerR * Math.cos(midAng), innerR * Math.sin(midAng), -L * 0.46);
+                headBack.rotation.z = midAng + Math.PI / 2;
+                headBack.rotation.y = Math.PI;
+                statorCoilsGroup.add(headBack);
+
+                coilMeshList.push({ phase: pName, meshes: [cMesh, headFront, headBack] });
+            }
+
+            statorGroup.add(statorFrameGroup);
+            statorGroup.add(statorCoreGroup);
+            statorGroup.add(statorCoilsGroup);
+
+            // 4. ROTOR BİLEŞENLERİ (KUSURSUZ SİNCAP KAFES VE LAMİNE GÖBEK)
+            var rotorL = L * 0.8;
+            var rotorCoreR = 0.80; // Çubukların göbeğin dışında belirgin görünmesi için lamine göbek yarıçapı
+            var cageRadius = 0.85; // Sincap kafes çubuklarının yerleşim dairesi
+
+            // Çelik Mil (Shaft)
+            var shaftMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.1 });
+            var shaftMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, L * 1.6, 24), shaftMat);
+            shaftMesh.rotation.x = Math.PI / 2;
+            shaftGroup.add(shaftMesh);
+
+            // Rotor Lamine Saç Göbeği (Çeyrek kesitte açılarak mil ve iç katmanları gösterir)
+            var rotorCoreMat = new THREE.MeshStandardMaterial({
+                color: 0x475569,
+                metalness: 0.75,
+                roughness: 0.35,
+                side: THREE.DoubleSide
+            });
+            var rotorCoreGeo = new THREE.CylinderGeometry(
+                rotorCoreR,
+                rotorCoreR,
+                rotorL,
+                36,
+                1,
+                false,
+                cut ? Math.PI * 0.5 : 0,
+                cut ? Math.PI * 1.5 : Math.PI * 2
+            );
+            var rotorCoreMesh = new THREE.Mesh(rotorCoreGeo, rotorCoreMat);
+            rotorCoreMesh.rotation.x = Math.PI / 2;
+            rotorCoreGroup.add(rotorCoreMesh);
+
+            if (params.rotorType === 'cage') {
+                // SİNCAP KAFES (Bakır / Alüminyum Çubuklar ve Kısa Devre Bilezikleri)
+                var barMat = new THREE.MeshStandardMaterial({
+                    color: 0xf59e0b,
+                    metalness: 0.90,
+                    roughness: 0.15,
+                    emissive: 0xd97706,
+                    emissiveIntensity: 0.25
+                });
+                var barCount = 28;
+                var skewAngle = 0.15; // Eğik oluk açısı (skewing radyan)
+
+                // Çubukların iki ucunun tam koordinatları hesaplanarak bileziklere kusursuz bağlanır
+                for (var bi = 0; bi < barCount; bi++) {
+                    var bAng = (bi / barCount) * Math.PI * 2;
+                    var ang1 = bAng - skewAngle / 2;
+                    var ang2 = bAng + skewAngle / 2;
+
+                    var p1 = new THREE.Vector3(cageRadius * Math.cos(ang1), cageRadius * Math.sin(ang1), -rotorL / 2);
+                    var p2 = new THREE.Vector3(cageRadius * Math.cos(ang2), cageRadius * Math.sin(ang2), rotorL / 2);
+
+                    var midPoint = p1.clone().add(p2).multiplyScalar(0.5);
+                    var barVec = p2.clone().sub(p1);
+                    var barLen = barVec.length();
+
+                    var barGeo = new THREE.CylinderGeometry(0.042, 0.042, barLen, 12);
+                    var barMesh = new THREE.Mesh(barGeo, barMat);
+                    barMesh.position.copy(midPoint);
+                    barMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), barVec.clone().normalize());
+
+                    rotorBarsGroup.add(barMesh);
+                }
+
+                // Ön ve Arka Kısa Devre Bilezikleri (End Rings)
+                var ringMat = new THREE.MeshStandardMaterial({
+                    color: 0xd97706,
+                    metalness: 0.92,
+                    roughness: 0.12,
+                    emissive: 0xb45309,
+                    emissiveIntensity: 0.2
+                });
+                var ringFront = new THREE.Mesh(new THREE.TorusGeometry(cageRadius, 0.065, 16, 36), ringMat);
+                ringFront.position.z = rotorL / 2;
+                rotorBarsGroup.add(ringFront);
+
+                var ringBack = new THREE.Mesh(new THREE.TorusGeometry(cageRadius, 0.065, 16, 36), ringMat);
+                ringBack.position.z = -rotorL / 2;
+                rotorBarsGroup.add(ringBack);
+
+                document.getElementById('lblRotorBars').textContent = 'Sincap Kafes Çubukları & Bilezik';
+            } else {
+                // SARGILI ROTOR (WOUND ROTOR) & 3 ADET KAYAR BİLEZİK + FIRÇALAR
+                var woundSlots = 24;
+                var rotorSlotAngle = (Math.PI * 2) / woundSlots;
+
+                // 1. Oluklardaki 3 Fazlı Yalıtılmış Sargılar (R: Kırmızı, S: Sarı, T: Mavi)
+                for (var wi = 0; wi < woundSlots; wi++) {
+                    var wAng = wi * rotorSlotAngle;
+                    var phaseIdx = wi % 3;
+                    var wCol = phaseColors[phaseIdx];
+
+                    var wMat = new THREE.MeshStandardMaterial({
+                        color: wCol,
+                        metalness: 0.55,
+                        roughness: 0.25,
+                        emissive: wCol,
+                        emissiveIntensity: 0.35
+                    });
+
+                    // Oluk içi iletken
+                    var wBar = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, rotorL * 0.98, 12), wMat);
+                    wBar.rotation.x = Math.PI / 2;
+                    wBar.position.set(cageRadius * Math.cos(wAng), cageRadius * Math.sin(wAng), 0);
+                    rotorBarsGroup.add(wBar);
+
+                    // Rotor Bobin Başı Yayları (End-Windings - Ön ve Arka)
+                    var nextWAng = (wi + 1) * rotorSlotAngle;
+                    var midWAng = (wAng + nextWAng) / 2;
+
+                    var wHeadF = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.04, 8, 16, Math.PI), wMat);
+                    wHeadF.position.set(cageRadius * Math.cos(midWAng), cageRadius * Math.sin(midWAng), rotorL * 0.49);
+                    wHeadF.rotation.z = midWAng + Math.PI / 2;
+                    rotorBarsGroup.add(wHeadF);
+
+                    var wHeadB = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.04, 8, 16, Math.PI), wMat);
+                    wHeadB.position.set(cageRadius * Math.cos(midWAng), cageRadius * Math.sin(midWAng), -rotorL * 0.49);
+                    wHeadB.rotation.z = midWAng + Math.PI / 2;
+                    wHeadB.rotation.y = Math.PI;
+                    rotorBarsGroup.add(wHeadB);
+                }
+
+                // 2. 3 Adet Bronz Kayar Bilezik (Slip Rings - K1, K2, K3)
+                var slipRingMat = new THREE.MeshStandardMaterial({
+                    color: 0xf59e0b,
+                    metalness: 0.95,
+                    roughness: 0.12,
+                    emissive: 0xd97706,
+                    emissiveIntensity: 0.3
+                });
+                var spacerMat = new THREE.MeshStandardMaterial({
+                    color: 0x1e293b,
+                    metalness: 0.2,
+                    roughness: 0.8
+                });
+                var brushMat = new THREE.MeshStandardMaterial({
+                    color: 0x262626,
+                    metalness: 0.85,
+                    roughness: 0.4
+                });
+                var holderMat = new THREE.MeshStandardMaterial({
+                    color: 0x94a3b8,
+                    metalness: 0.9,
+                    roughness: 0.2
+                });
+
+                var ringZStart = rotorL / 2 + 0.25;
+                var ringPitch = 0.20;
+
+                for (var ri = 0; ri < 3; ri++) {
+                    var rZ = ringZStart + (ri * ringPitch);
+
+                    // Kayar Bilezik Gövdesi
+                    var sr = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.12, 32), slipRingMat);
+                    sr.rotation.x = Math.PI / 2;
+                    sr.position.z = rZ;
+                    rotorBarsGroup.add(sr);
+
+                    // Yalıtkan Ayırıcı Disk (Bakelit Spacer)
+                    var sp = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 24), spacerMat);
+                    sp.rotation.x = Math.PI / 2;
+                    sp.position.z = rZ + 0.09;
+                    rotorBarsGroup.add(sp);
+
+                    // Fırça Tutucu ve Karbon Fırça (Bileziğe temas eden fırça)
+                    var brushBlock = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.09), brushMat);
+                    brushBlock.position.set(0, 0.44, rZ);
+                    rotorBarsGroup.add(brushBlock);
+
+                    var brushArm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 0.04), holderMat);
+                    brushArm.position.set(0, 0.56, rZ);
+                    rotorBarsGroup.add(brushArm);
+
+                    // Faz Bağlantı Kablosu (Rotor sargılarından bileziğe giden hat)
+                    var leadWireMat = new THREE.MeshStandardMaterial({
+                        color: phaseColors[ri],
+                        emissive: phaseColors[ri],
+                        emissiveIntensity: 0.4
+                    });
+                    var leadWire = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, rZ - (rotorL / 2), 8), leadWireMat);
+                    leadWire.rotation.x = Math.PI / 2;
+                    var wireAng = (ri * Math.PI * 2) / 3;
+                    leadWire.position.set(0.26 * Math.cos(wireAng), 0.26 * Math.sin(wireAng), (rotorL / 2 + rZ) / 2);
+                    rotorBarsGroup.add(leadWire);
+                }
+
+                var lblEl = document.getElementById('lblRotorBars');
+                if (lblEl) lblEl.textContent = '3 Faz Sargılı Rotor & 3 Kayar Bilezik';
+            }
+
+            rotorGroup.add(shaftGroup);
+            rotorGroup.add(rotorCoreGroup);
+            rotorGroup.add(rotorBarsGroup);
+
+            // 5. HAVA ARALIĞI DÖNEN MANYETİK ALAN (RMF - RADYANT DÖNER ALAN HALKASI & VEKTÖRLERİ)
+            var airGapR = 0.90; // Stator (0.95) ile Rotor (0.85) arasındaki hava aralığı
+            var rmfMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.90 });
+
+            // Hava aralığında dönen parlak manyetik akı küreleri ve yön okları
+            var pCount = 36;
+            for (var pi = 0; pi < pCount; pi++) {
+                var pAng = (pi / pCount) * Math.PI * 2;
+                var pMesh = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), rmfMat);
+                var pZ = (Math.random() - 0.5) * rotorL * 0.85;
+                pMesh.position.set(airGapR * Math.cos(pAng), airGapR * Math.sin(pAng), pZ);
+                fieldGroup.add(pMesh);
+                fieldParticles.push({ mesh: pMesh, baseAngle: pAng, z: pZ });
+            }
+
+            // Döner Alan Bileşke Akı Vektörü (B_net Vektör Oku - N/S Kutup Yönü)
+            var arrowMatN = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+            var arrowMatS = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+            var arrowN = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.35, 12), arrowMatN);
+            arrowN.position.set(0, airGapR + 0.05, 0);
+            fieldGroup.add(arrowN);
+            var arrowS = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.35, 12), arrowMatS);
+            arrowS.position.set(0, -airGapR - 0.05, 0);
+            arrowS.rotation.z = Math.PI;
+            fieldGroup.add(arrowS);
+
+            motorGroup.add(statorGroup);
+            motorGroup.add(rotorGroup);
+            motorGroup.add(fieldGroup);
+            scene.add(motorGroup);
+
+            applyLayerVisibility();
+            applyExplosion();
+        }
+
+        /* ANİMASYON DÖNGÜSÜ */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (state.isRunning) {
+                var dt = 0.016 * (state.simSpeed || 1.0);
+                state.time += dt;
+
+                // 1. Dönen Manyetik Alan (Senkron hız ns ile döner)
+                if (layers.field && fieldGroup) {
+                    fieldGroup.visible = true;
+                    var fieldSpeed = (state.ns / 60) * Math.PI * 2 * 0.05;
+                    fieldGroup.rotation.z += fieldSpeed * dt;
+                } else if (fieldGroup) {
+                    fieldGroup.visible = false;
+                }
+
+                // 2. Rotorun Mekanik Dönüşü (Z ekseni etrafında nr devri ile döner)
+                // Kayma s = 0 olduğunda nr = ns olur ve döner alan ile rotor senkron döner (rölatif hız sıfırdır)!
+                // Kayma s = 1 (Kilitli rotor) olduğunda nr = 0 ve rotor tamamen durur (speed = 0)!
+                // Kayma s < 0 (Asenkron jeneratör) olduğunda nr > ns ve rotor döner alandan daha hızlı döner!
+                if (rotorGroup) {
+                    var rotorSpeed = (state.nr / 60) * Math.PI * 2 * 0.05;
+                    rotorGroup.rotation.z += rotorSpeed * dt;
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            var container = document.getElementById('webgl-canvas-container');
+            if (!container) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        /* 5 ÇALIŞMA REJİMİ SEÇİM FONKSİYONU */
+        function setOperatingRegime(regimeKey) {
+            state.currentRegime = regimeKey;
+            state.manualSlip = true;
+
+            var btns = document.querySelectorAll('.regime-btn');
+            btns.forEach(function (b) { b.classList.remove('active'); });
+
+            var reg = regimeDetails[regimeKey];
+            if (reg) {
+                document.getElementById('lblRegimeTitle').textContent = reg.title;
+                document.getElementById('lblRegimeText').textContent = reg.text;
+            }
+
+            if (regimeKey === 'noload') {
+                // Boşta Çalışma (s ≈ 0)
+                document.getElementById('btnRegimeNoLoad').classList.add('active');
+                state.slip = 0.003;
+                params.loadTorque = 1.0;
+            } else if (regimeKey === 'nominal') {
+                // Nominal Motor Rejimi (s = 0.04)
+                document.getElementById('btnRegimeNominal').classList.add('active');
+                state.slip = 0.04;
+                params.loadTorque = 25.0;
+            } else if (regimeKey === 'breakdown') {
+                // Devrilme / Tepe Tork Noktası (s = sk)
+                document.getElementById('btnRegimeBreakdown').classList.add('active');
+                state.slip = state.sk; // 0.165
+                params.loadTorque = state.Tk; // 62.4 Nm
+            } else if (regimeKey === 'locked') {
+                // Kilitli Rotor / Duruş (s = 1.0)
+                document.getElementById('btnRegimeLocked').classList.add('active');
+                state.slip = 1.0;
+                params.loadTorque = 30.0;
+            } else if (regimeKey === 'generator') {
+                // Asenkron Jeneratör Rejimi (s < 0, nr > ns)
+                document.getElementById('btnRegimeGenerator').classList.add('active');
+                state.slip = -0.05;
+                params.loadTorque = -30.0;
+            }
+
+            // Slider senkronizasyonu
+            document.getElementById('sliderSlip').value = state.slip;
+            document.getElementById('valCustomSlip').textContent = '%' + (state.slip * 100).toFixed(2);
+            document.getElementById('sliderLoadTorque').value = Math.abs(params.loadTorque);
+
+            calculateMotorPhysics();
+        }
+
+        /* MANUEL KAYMA SLIDERI DEĞİŞİKLİĞİ */
+        function onCustomSlipChange(val) {
+            state.slip = parseFloat(val);
+            state.manualSlip = true;
+            document.getElementById('valCustomSlip').textContent = '%' + (state.slip * 100).toFixed(2);
+
+            // Rejim aktifliğini ve açıklamasını dinamik güncelle
+            var btns = document.querySelectorAll('.regime-btn');
+            btns.forEach(function (b) { b.classList.remove('active'); });
+
+            if (state.slip < -0.001) {
+                document.getElementById('btnRegimeGenerator').classList.add('active');
+                document.getElementById('lblRegimeTitle').textContent = '5. Asenkron Jeneratör Rejimi (s < 0, nr > ns):';
+                document.getElementById('lblRegimeText').textContent = 'Rotor dış bir tahrikle (ör. rüzgar türbini) senkron hızın üzerine çıkarılmıştır (nr = ' + Math.round(state.ns * (1 - state.slip)) + ' d/d > ' + state.ns + ' d/d). Moment negatif yöndedir. Makine mekanik enerjiyi elektrik enerjisine çevirir ve şebekeye aktif güç basar!';
+            } else if (Math.abs(state.slip) < 0.005) {
+                document.getElementById('btnRegimeNoLoad').classList.add('active');
+                document.getElementById('lblRegimeTitle').textContent = '1. İdeal Boşta / Senkron Hız Rejimi (s = 0, nr = ns):';
+                document.getElementById('lblRegimeText').textContent = 'Rotor döner alan ile aynı hızda döner (nr = ns = ' + state.ns + ' d/d). Bağıl hız SIFIRDIR (ns - nr = 0). Rotor çubukları akı çizgilerini KESMEZ! Çubuklarda gerilim ve akım indüklenmez (E2 = 0, I2 = 0). Lorentz kuvveti oluşmadığı için DÖNDÜRME MOMENTİ TAMAMEN SIFIRDIR (M = 0 Nm)!';
+            } else if (Math.abs(state.slip - 1.0) <= 0.02) {
+                document.getElementById('btnRegimeLocked').classList.add('active');
+                document.getElementById('lblRegimeTitle').textContent = '4. Kilitli Rotor / Kalkış Anı (s = 1.0, nr = 0):';
+                document.getElementById('lblRegimeText').textContent = 'Rotor tamamen durmaktadır (nr = 0). Döner alan rotoru şebeke frekansı ile (fr = ' + params.f + ' Hz) keser. Şebekeden aşırı yüksek kalkış akımı (Ikalkış ≈ 5-7 x In) çekilir. Motor bu rejimde uzun süre kalırsa sargıları yanar!';
+            } else if (Math.abs(state.slip - state.sk) <= 0.03) {
+                document.getElementById('btnRegimeBreakdown').classList.add('active');
+                document.getElementById('lblRegimeTitle').textContent = '3. Devrilme / Maksimum Tepe Tork Noktası (s = sk):';
+                document.getElementById('lblRegimeText').textContent = 'Makinenin üretebileceği sınır tepe tork noktasıdır (Tk ≈ ' + state.Tk.toFixed(1) + ' Nm). Bu devrilme kaymasında (sk) motor azami çekme torkunu üretir. Yük bu değeri aşarsa motor hızla bayılır!';
+            } else {
+                document.getElementById('btnRegimeNominal').classList.add('active');
+                document.getElementById('lblRegimeTitle').textContent = '2. Nominal Motor Rejimi (0 < s < sk):';
+                document.getElementById('lblRegimeText').textContent = 'Makine şebekeden aktif güç çekerek milinde mekanik güç üretir. Rotor senkron alanın hemen arkasından döner. Kararlı ve güvenli çalışma bölgesidir.';
+            }
+
+            calculateMotorPhysics();
+        }
+
+        /* MOTOR PLAKASI & GÜÇ FAKTÖRÜ AYARLARI */
+        function updateNameplateSettings() {
+            params.cosPhi = parseFloat(document.getElementById('sliderCosPhi').value);
+            var phiDeg = Math.acos(params.cosPhi) * (180 / Math.PI);
+            document.getElementById('valCosPhi').textContent = params.cosPhi.toFixed(2) + ' (' + phiDeg.toFixed(1) + '°)';
+            document.getElementById('npCosPhi').textContent = params.cosPhi.toFixed(2) + ' (φ = ' + phiDeg.toFixed(1) + '°)';
+
+            calculateMotorPhysics();
+        }
+
+        /* AKORDEON AÇ/KAPA */
+        function toggleAccordion(secId) {
+            var el = document.getElementById(secId);
+            if (el) el.classList.toggle('collapsed');
+        }
+
+        /* YAN PANELLERİ GİZLE/AÇ */
+        function toggleSidebar(side) {
+            var ws = document.getElementById('mainWorkspace');
+            if (side === 'left') {
+                if (ws.classList.contains('collapse-left')) {
+                    ws.classList.remove('collapse-left');
+                } else if (ws.classList.contains('collapse-both')) {
+                    ws.classList.remove('collapse-both');
+                    ws.classList.add('collapse-right');
+                } else if (ws.classList.contains('collapse-right')) {
+                    ws.classList.add('collapse-both');
+                } else {
+                    ws.classList.add('collapse-left');
+                }
+            } else if (side === 'right') {
+                if (ws.classList.contains('collapse-right')) {
+                    ws.classList.remove('collapse-right');
+                } else if (ws.classList.contains('collapse-both')) {
+                    ws.classList.remove('collapse-both');
+                    ws.classList.add('collapse-left');
+                } else if (ws.classList.contains('collapse-left')) {
+                    ws.classList.add('collapse-both');
+                } else {
+                    ws.classList.add('collapse-right');
+                }
+            }
+            setTimeout(onWindowResize, 310);
+        }
+
+        /* ROTOR-STATOR AYRIŞTIRMA */
+        function updateExplosion(val) {
+            state.explosionDist = (val / 100) * 3.0;
+            document.getElementById('valExplodeDist').textContent = Math.round(val * 0.3) + ' cm';
+            applyExplosion();
+        }
+
+        function setExplodePreset(val) {
+            document.getElementById('sliderExplode').value = val;
+            updateExplosion(val);
+        }
+
+        function applyExplosion() {
+            if (rotorGroup) {
+                rotorGroup.position.z = state.explosionDist;
+            }
+        }
+
+        /* PARÇA GÖRÜNÜRLÜK TİKLERİ */
+        function toggleLayer(layerKey, isVisible) {
+            layers[layerKey] = isVisible;
+            applyLayerVisibility();
+        }
+
+        function togglePhase(phaseKey, isVisible) {
+            layers['phase' + phaseKey] = isVisible;
+            for (var i = 0; i < coilMeshList.length; i++) {
+                var item = coilMeshList[i];
+                if (item.phase === phaseKey) {
+                    item.meshes.forEach(function (m) {
+                        m.visible = layers.coils && isVisible;
+                    });
+                }
+            }
+        }
+
+        function applyLayerVisibility() {
+            if (statorFrameGroup) statorFrameGroup.visible = layers.frame;
+            if (statorCoreGroup) statorCoreGroup.visible = layers.statorCore;
+            if (statorCoilsGroup) {
+                statorCoilsGroup.visible = layers.coils;
+                for (var i = 0; i < coilMeshList.length; i++) {
+                    var item = coilMeshList[i];
+                    var isPhaseOn = layers['phase' + item.phase];
+                    item.meshes.forEach(function (m) {
+                        m.visible = layers.coils && isPhaseOn;
+                    });
+                }
+            }
+            if (rotorCoreGroup) rotorCoreGroup.visible = layers.rotorCore;
+            if (rotorBarsGroup) rotorBarsGroup.visible = layers.rotorBars;
+            if (shaftGroup) shaftGroup.visible = layers.shaft;
+            if (fieldGroup) fieldGroup.visible = layers.field;
+        }
+
+        function showOnlyCoilsPreset() {
+            layers.frame = false;
+            layers.statorCore = false;
+            layers.coils = true;
+            layers.rotorCore = false;
+            layers.rotorBars = false;
+            layers.shaft = false;
+            layers.field = true;
+            syncCheckboxUI();
+            applyLayerVisibility();
+        }
+
+        function showOnlyCagePreset() {
+            layers.frame = false;
+            layers.statorCore = false;
+            layers.coils = false;
+            layers.rotorCore = false;
+            layers.rotorBars = true;
+            layers.shaft = true;
+            layers.field = false;
+            syncCheckboxUI();
+            applyLayerVisibility();
+        }
+
+        function syncCheckboxUI() {
+            document.getElementById('chkFrame').checked = layers.frame;
+            document.getElementById('chkStatorCore').checked = layers.statorCore;
+            document.getElementById('chkCoils').checked = layers.coils;
+            document.getElementById('chkRotorCore').checked = layers.rotorCore;
+            document.getElementById('chkRotorBars').checked = layers.rotorBars;
+            document.getElementById('chkShaft').checked = layers.shaft;
+            document.getElementById('chkField').checked = layers.field;
+        }
+
+        /* HESAPLAMALAR & KLOSS TORK EĞRİSİ */
+        function calculateMotorPhysics() {
+            state.ns = (120 * params.f) / params.poles;
+            var ws = (2 * Math.PI * state.ns) / 60;
+
+            var R2_eff = params.R2_base;
+            if (params.rotorType === 'wound') R2_eff += params.Rext;
+
+            var Xeq = params.X1 + params.X2;
+            state.sk = R2_eff / Math.sqrt(Math.pow(params.R1, 2) + Math.pow(Xeq, 2));
+            state.Tk = (3 * Math.pow(params.V, 2)) / (2 * ws * (params.R1 + Math.sqrt(Math.pow(params.R1, 2) + Math.pow(Xeq, 2))));
+            state.Tstart = (3 * Math.pow(params.V, 2) * R2_eff) / (ws * (Math.pow(params.R1 + R2_eff, 2) + Math.pow(Xeq, 2)));
+
+            if (!state.manualSlip) {
+                // Torktan kayma bulma
+                if (params.loadTorque >= state.Tk) {
+                    state.slip = 1.0;
+                    state.nr = 0;
+                    state.torque = state.Tstart;
+                } else {
+                    var ratio = params.loadTorque / state.Tk;
+                    state.slip = state.sk * (1 - Math.sqrt(Math.max(0, 1 - Math.pow(ratio, 2)))) / (ratio || 0.001);
+                    state.slip = Math.max(0.005, Math.min(0.99, state.slip));
+                    state.nr = Math.round(state.ns * (1 - state.slip));
+                    state.torque = params.loadTorque;
+                }
+            } else {
+                // Kaymadan devir ve tork bulma
+                state.nr = Math.round(state.ns * (1 - state.slip));
+                if (Math.abs(state.slip) < 0.001) {
+                    state.torque = 0;
+                } else {
+                    // Kloss formülü
+                    state.torque = (2 * state.Tk) / ((state.slip / state.sk) + (state.sk / state.slip));
+                }
+            }
+
+            state.fr = Math.abs(state.slip * params.f);
+            state.Pmech = (state.torque * 2 * Math.PI * state.nr) / 60;
+            state.Pgap = (state.slip !== 1.0) ? state.Pmech / Math.max(0.01, (1 - state.slip)) : state.torque * ws;
+            state.Pcu2 = Math.abs(state.slip * state.Pgap);
+            state.Pcu1 = 200 + (Math.pow(Math.abs(state.torque) / 25, 2) * 120);
+
+            var Pin = Math.abs(state.Pgap) + state.Pcu1;
+            state.efficiency = Math.max(5, Math.min(94, (Math.abs(state.Pmech) / Pin) * 100));
+
+            // Nominal Akım Hesabı (P = √3 · V_LL · I · cos φ)
+            var V_LL = params.V * Math.sqrt(3);
+            var In = (params.Pn) / (Math.sqrt(3) * V_LL * params.cosPhi);
+            document.getElementById('npCurrent').textContent = In.toFixed(1) + ' A';
+
+            var m = 3;
+            var p = params.poles / 2;
+            var q = params.slots / (params.poles * m);
+            var gamma = (p * 360) / params.slots;
+            var kd = Math.sin((q * gamma * Math.PI) / (2 * 180)) / (q * Math.sin((gamma * Math.PI) / (2 * 180)));
+            var kp = 1.0;
+            var kw = kd * kp;
+
+            updateUIDisplays(q, gamma, kd, kw);
+            drawTorqueChart();
+        }
+
+        function updateUIDisplays(q, gamma, kd, kw) {
+            document.getElementById('hudNs').textContent = Math.round(state.ns) + ' d/d';
+            document.getElementById('hudNr').textContent = Math.round(state.nr) + ' d/d';
+            document.getElementById('hudSlip').textContent = '%' + (state.slip * 100).toFixed(2);
+            document.getElementById('hudFr').textContent = state.fr.toFixed(2) + ' Hz';
+            document.getElementById('hudTorque').textContent = state.torque.toFixed(1) + ' Nm';
+
+            document.getElementById('valFreq').textContent = params.f + ' Hz';
+            document.getElementById('valPoles').textContent = params.poles + ' Kutup';
+            document.getElementById('valLoadTorque').textContent = Math.abs(params.loadTorque).toFixed(1) + ' Nm';
+            document.getElementById('npSpeed').textContent = Math.round(state.ns * 0.96) + ' d/d (s=%4)';
+
+            document.getElementById('valSk').textContent = 's_k = ' + state.sk.toFixed(3);
+            document.getElementById('valTk').textContent = state.Tk.toFixed(1) + ' Nm';
+            document.getElementById('valTstart').textContent = state.Tstart.toFixed(1) + ' Nm';
+
+            document.getElementById('txtEfficiency').textContent = 'Verim: %' + state.efficiency.toFixed(1);
+            document.getElementById('valPcu1').textContent = Math.round(state.Pcu1) + 'W';
+            document.getElementById('valPcu2').textContent = Math.round(state.Pcu2) + 'W';
+            document.getElementById('valPmech').textContent = (state.Pmech / 1000).toFixed(2) + 'kW';
+
+            document.getElementById('cardValQ').textContent = 'q = ' + q.toFixed(1) + (Number.isInteger(q) ? ' (Tam Oluklu)' : ' (Kesirli)');
+            document.getElementById('cardValGamma').textContent = 'γ = ' + gamma.toFixed(1) + '°';
+            document.getElementById('cardValKd').textContent = 'kd = ' + kd.toFixed(3);
+            document.getElementById('cardValKw').textContent = 'kw ≈ ' + kw.toFixed(3);
+        }
+
+        function drawTorqueChart() {
+            var canvas = document.getElementById('torqueChartCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var width = canvas.width = canvas.clientWidth * window.devicePixelRatio;
+            var height = canvas.height = canvas.clientHeight * window.devicePixelRatio;
+
+            ctx.clearRect(0, 0, width, height);
+
+            var padL = 45 * window.devicePixelRatio;
+            var padB = 30 * window.devicePixelRatio;
+            var padT = 20 * window.devicePixelRatio;
+            var padR = 20 * window.devicePixelRatio;
+
+            var plotW = width - padL - padR;
+            var plotH = height - padT - padB;
+
+            // Arka plan kılavuz çizgileri
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = 1 * window.devicePixelRatio;
+            ctx.setLineDash([4, 4]);
+            for (var gy = 0.25; gy <= 1.0; gy += 0.25) {
+                var yPos = (height - padB) - gy * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padL, yPos);
+                ctx.lineTo(width - padR, yPos);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            // Eksenler
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = 1.2 * window.devicePixelRatio;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, height - padB);
+            ctx.lineTo(width - padR, height - padB);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = (10 * window.devicePixelRatio) + 'px Fira Code';
+            ctx.fillText('0', padL - 15, height - padB + 15);
+            ctx.fillText(Math.round(state.ns) + ' d/d (s=0)', width - padR - 75, height - padB + 20);
+            ctx.fillText('Tk: ' + Math.round(state.Tk) + ' Nm', padL + 10, padT + 12);
+
+            var maxT = state.Tk * 1.25;
+
+            // Kloss Eğrisi Gradyan Dolgusu
+            var grad = ctx.createLinearGradient(0, padT, 0, height - padB);
+            if (params.rotorType === 'wound') {
+                grad.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
+                grad.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+            } else {
+                grad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+                grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(padL, height - padB);
+            for (var x = 0; x <= plotW; x++) {
+                var curNr = (x / plotW) * state.ns;
+                var curSlip = Math.max(0.001, (state.ns - curNr) / state.ns);
+                var curTorque = (2 * state.Tk) / ((curSlip / state.sk) + (state.sk / curSlip));
+                var y = (height - padB) - (curTorque / maxT) * plotH;
+                ctx.lineTo(padL + x, y);
+            }
+            ctx.lineTo(padL + plotW, height - padB);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Kloss Eğrisi Çizgisi (Neon Glow)
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = params.rotorType === 'wound' ? '#f59e0b' : '#38bdf8';
+            ctx.strokeStyle = params.rotorType === 'wound' ? '#fbbf24' : '#38bdf8';
+            ctx.lineWidth = 2.5 * window.devicePixelRatio;
+            ctx.beginPath();
+            for (var x = 0; x <= plotW; x++) {
+                var curNr = (x / plotW) * state.ns;
+                var curSlip = Math.max(0.001, (state.ns - curNr) / state.ns);
+                var curTorque = (2 * state.Tk) / ((curSlip / state.sk) + (state.sk / curSlip));
+                var y = (height - padB) - (curTorque / maxT) * plotH;
+
+                if (x === 0) ctx.moveTo(padL + x, y);
+                else ctx.lineTo(padL + x, y);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Çalışma Noktası (Operating Point) Radar Efekti
+            var ptX = padL + (state.nr / state.ns) * plotW;
+            var ptY = (height - padB) - (state.torque / maxT) * plotH;
+
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+            ctx.beginPath();
+            ctx.arc(ptX, ptY, 10 * window.devicePixelRatio, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f43f5e';
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#f43f5e';
+            ctx.beginPath();
+            ctx.arc(ptX, ptY, 4.5 * window.devicePixelRatio, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function updateParams() {
+            params.f = parseFloat(document.getElementById('sliderFreq').value);
+            params.loadTorque = parseFloat(document.getElementById('sliderLoadTorque').value);
+            state.manualSlip = false;
+            calculateMotorPhysics();
+        }
+
+        function setPoles(val) {
+            params.poles = val;
+            var btns = document.querySelectorAll('.panel-accordion-section:last-child .pill-toggle-group button');
+            btns.forEach(function (b) {
+                b.classList.toggle('active', parseInt(b.textContent) === val);
+            });
+            calculateMotorPhysics();
+        }
+
+        function setRotorType(type) {
+            params.rotorType = type;
+            var btnCage = document.getElementById('btnRotorCage');
+            var btnWound = document.getElementById('btnRotorWound');
+            if (btnCage) btnCage.classList.toggle('active', type === 'cage');
+            if (btnWound) btnWound.classList.toggle('active', type === 'wound');
+
+            var woundSec = document.getElementById('woundRotorSettings');
+            if (woundSec) woundSec.style.display = (type === 'wound') ? 'block' : 'none';
+
+            var lblEl = document.getElementById('lblRotorBars');
+            if (lblEl) lblEl.textContent = (type === 'wound') ? '3 Faz Sargılı Rotor & 3 Kayar Bilezik' : 'Sincap Kafes Çubukları & Bilezik';
+
+            buildModularMotor();
+            calculateMotorPhysics();
+        }
+
+        function updateRext(val) {
+            params.Rext = parseFloat(val);
+            var valEl = document.getElementById('valRext');
+            if (valEl) valEl.textContent = params.Rext.toFixed(2) + ' Ω';
+            calculateMotorPhysics();
+        }
+
+        function setSimSpeed(val) {
+            state.simSpeed = val;
+            var btns = document.querySelectorAll('.speed-btn');
+            btns.forEach(function (b) {
+                b.classList.toggle('active', parseFloat(b.dataset.speed) === val);
+            });
+        }
+
+        function stepFrame() {
+            if (!state.isRunning) {
+                var dt = 0.016 * (state.simSpeed || 1.0);
+                state.time += dt;
+                if (layers.field && fieldGroup) {
+                    var fieldSpeed = (state.ns / 60) * Math.PI * 2 * 0.05;
+                    fieldGroup.rotation.z += fieldSpeed * dt;
+                }
+                if (rotorGroup) {
+                    var rotorSpeed = (state.nr / 60) * Math.PI * 2 * 0.05;
+                    rotorGroup.rotation.z += rotorSpeed * dt;
+                }
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.addEventListener('keydown', function (e) {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+        });
+
+        function togglePlayPause() {
+            state.isRunning = !state.isRunning;
+            var btn = document.getElementById('btnPlayPause');
+            btn.innerHTML = state.isRunning ? '<i class="fas fa-pause"></i> Simülasyonu Duraklat' : '<i class="fas fa-play"></i> Simülasyonu Başlat';
+            btn.classList.toggle('active', !state.isRunning);
+        }
+
+        function toggleCutaway() {
+            state.isCutaway = !state.isCutaway;
+            document.getElementById('btnViewCutaway').classList.toggle('active', state.isCutaway);
+            buildModularMotor();
+        }
+
+        function resetCamera() {
+            camera.position.set(4.5, 3.4, 5.2);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function resetDefaults() {
+            params.f = 50;
+            params.poles = 4;
+            params.loadTorque = 25.0;
+            params.rotorType = 'cage';
+            params.Rext = 0;
+            params.cosPhi = 0.85;
+
+            layers = {
+                frame: true,
+                statorCore: true,
+                coils: true,
+                phaseR: true,
+                phaseS: true,
+                phaseT: true,
+                rotorCore: true,
+                rotorBars: true,
+                shaft: true,
+                field: true
+            };
+            syncCheckboxUI();
+            setExplodePreset(0);
+
+            document.getElementById('sliderFreq').value = 50;
+            document.getElementById('sliderLoadTorque').value = 25;
+            document.getElementById('sliderCosPhi').value = 0.85;
+
+            var slRext = document.getElementById('sliderRext');
+            if (slRext) slRext.value = 0;
+            var valRext = document.getElementById('valRext');
+            if (valRext) valRext.textContent = '0.00 Ω';
+
+            setSimSpeed(1.0);
+            setRotorType('cage');
+            setPoles(4);
+            resetCamera();
+            setOperatingRegime('nominal');
+        }
+
+        function switchRightTab(tabId, btn) {
+            document.querySelectorAll('.tab-nav-btn').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach(function (c) { c.classList.remove('active'); });
+            btn.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+            if (tabId === 'telemetry') setTimeout(drawTorqueChart, 50);
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            init3D();
+            setOperatingRegime('nominal');
+        });
+    </script>
+</body>
+</html>

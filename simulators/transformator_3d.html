@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Üç Fazlı Transformatör & Fazör Analizi Laboratuvarı | EEM Rehber</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #070d19;
+            --bg-panel: rgba(15, 23, 42, 0.92);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-cyan: #38bdf8;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-indigo: #6366f1;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* Modern Koyu Tema İnce Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.25) rgba(15, 23, 42, 0.6);
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        .header-bar {
+            height: 56px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 14px; }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .back-btn:hover {
+            color: #fff;
+            background: rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-cyan);
+        }
+
+        .title-group h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .title-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4f46e5, #38bdf8);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        /* Hız Seçici Buton Grubu */
+        .speed-control-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-color);
+            padding: 3px 6px;
+            border-radius: 8px;
+        }
+
+        .speed-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .speed-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .speed-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            box-shadow: 0 1px 6px rgba(56, 189, 248, 0.4);
+        }
+
+        .workspace-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 350px 1fr 390px;
+            height: calc(100vh - 56px);
+            overflow: hidden;
+        }
+
+        .left-sidebar {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+        }
+
+        .panel-section {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--accent-cyan);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .param-group { margin-bottom: 14px; }
+        .param-group:last-child { margin-bottom: 0; }
+
+        .param-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .param-val {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .range-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #1e293b;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+
+        .pill-toggle-group {
+            display: grid;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .pill-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 7px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .pill-toggle-btn.active {
+            background: var(--accent-cyan);
+            color: #070d19;
+            box-shadow: 0 2px 8px rgba(56, 189, 248, 0.4);
+        }
+
+        .viewport-center {
+            position: relative;
+            background: radial-gradient(circle at center, #172554 0%, #050b14 100%);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #webgl-canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* 3D Görünüm & Kamera HUD Çubuğu */
+        .viewport-hud {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .hud-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+        .hud-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+        .hud-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            box-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Manyetik Akı Canlı Gösterge Kutusu (Sol Üst) */
+        .flux-hud-box {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            min-width: 250px;
+        }
+
+        .flux-leg-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+        }
+
+        .flux-bar-container {
+            width: 70px;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+        .flux-bar-fill {
+            height: 100%;
+            width: 50%;
+            transition: width 0.05s linear;
+        }
+
+        /* Alt Telemetri HUD */
+        .speed-overlay-hud {
+            position: absolute;
+            bottom: 16px;
+            left: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.90);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 10;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .speed-hud-item { text-align: center; }
+        .speed-hud-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .speed-hud-val {
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .right-sidebar {
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-color);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            z-index: 20;
+        }
+
+        .tab-nav {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .tab-nav-btn {
+            flex: 1;
+            padding: 12px 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tab-nav-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .tab-content {
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .tab-content.active { display: flex; }
+
+        .chart-box {
+            background: rgba(10, 16, 28, 0.85);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        canvas.chart-canvas {
+            width: 100%;
+            height: 190px;
+            display: block;
+        }
+
+        .formula-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+        .formula-card.amber { border-left-color: var(--accent-amber); }
+        .formula-card.green { border-left-color: var(--accent-green); }
+        .formula-card.rose { border-left-color: var(--accent-rose); }
+        .formula-card.indigo { border-left-color: var(--accent-indigo); }
+
+        .formula-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .formula-eq {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #38bdf8;
+            background: rgba(2, 132, 199, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .formula-desc {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .clock-diagram-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace-container { grid-template-columns: 320px 1fr 340px; }
+        }
+        @media (max-width: 900px) {
+            .workspace-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr auto;
+                height: auto;
+                overflow-y: auto;
+            }
+            .viewport-center { height: 440px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-bar">
+        <div class="header-left">
+            <a href="../index.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i> EEM Rehber'e Dön
+            </a>
+            <div class="title-group">
+                <h1>
+                    <i class="fas fa-bolt" style="color:var(--accent-amber);"></i>
+                    3D Üç Fazlı Transformatör & Fazör Analizi Laboratuvarı
+                </h1>
+            </div>
+            <span class="title-badge">Three.js 3D Akı Simülasyonu</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <!-- Hız Seçici -->
+            <div class="speed-control-group" title="Manyetik Akı Animasyon Hızı">
+                <span style="font-size:0.72rem; color:var(--text-muted); font-weight:600; padding:0 4px;"><i class="fas fa-gauge-high"></i> Hız:</span>
+                <button type="button" class="speed-btn" data-speed="0.2" onclick="setSimSpeed(0.2)" title="Ağır Çekim (0.2x)">0.2x</button>
+                <button type="button" class="speed-btn" data-speed="0.5" onclick="setSimSpeed(0.5)" title="Yarım Hız (0.5x)">0.5x</button>
+                <button type="button" class="speed-btn active" data-speed="1.0" onclick="setSimSpeed(1.0)" title="Normal Hız (1.0x)">1.0x</button>
+                <button type="button" class="speed-btn" data-speed="2.0" onclick="setSimSpeed(2.0)" title="Hızlı (2.0x)">2.0x</button>
+            </div>
+            <!-- Tek Kare İlerleme -->
+            <button type="button" class="back-btn" id="btnStepFrame" onclick="stepFrame()" title="Kare Kare İlerle (Tek Adım)">
+                <i class="fas fa-step-forward"></i> Adım
+            </button>
+            <!-- Duraklat / Başlat -->
+            <button type="button" class="back-btn" id="btnPlayPause" onclick="togglePlayPause()" title="Durdur / Başlat (Kısayol: Space)">
+                <i class="fas fa-pause"></i> Duraklat
+            </button>
+            <button type="button" class="back-btn" onclick="resetDefaults()">
+                <i class="fas fa-undo"></i> Sıfırla
+            </button>
+        </div>
+    </header>
+
+    <main class="workspace-container">
+
+        <!-- SOL PANEL: BAĞLANTI GRUBU & ELEKTRİKSEL PARAMETRELER -->
+        <aside class="left-sidebar">
+
+            <div class="panel-section">
+                <div class="panel-section-title">
+                    <i class="fas fa-project-diagram"></i> Bağlantı Türü & Grubu
+                </div>
+
+                <div class="param-group">
+                    <div class="param-header">
+                        <span>Primer / Sekonder Konfigürasyonu</span>
+                    </div>
+                    <div class="pill-toggle-group" style="grid-template-columns: 1fr 1fr;">
+                        <button type="button" class="pill-toggle-btn" onclick="setGroup('Yy0')">Y - y (0°)</button>
+                        <button type="button" class="pill-toggle-btn" onclick="setGroup('Dd0')">D - d (0°)</button>
+                        <button type="button" class="pill-toggle-btn active" onclick="setGroup('Yd11')">Y - d 11 (-30°)</button>
+                        <button type="button" class="pill-toggle-btn" onclick="setGroup('Dy11')">D - y 11 (+30°)</button>
+                        <button type="button" class="pill-toggle-btn" onclick="setGroup('Yz11')">Y - z 11 (Zigzag)</button>
+                        <button type="button" class="pill-toggle-btn" onclick="setGroup('Yd5')">Y - d 5 (+150°)</button>
+                    </div>
+                </div>
+
+                <div id="groupFeatureBox" style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.25); border-radius:8px; padding:10px; font-size:0.75rem; color:#cbd5e1; line-height:1.4;">
+                    <b style="color:var(--accent-cyan); display:block; margin-bottom:4px;">Yd11 Modeli (Alçaltıcı İletim):</b>
+                    Primer Yıldız bağlıdır (Uh1 = √3 · Uf1). Sekonder Üçgen bağlıdır (Uh2 = Uf2). Sekonder gerilim primere göre 30° geridedir (Saat 11 yönü).
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-section-title">
+                    <i class="fas fa-sliders-h"></i> Gerilim & Sarım Oranları
+                </div>
+
+                <div class="param-group">
+                    <div class="param-header">
+                        <span>Primer Hat Gerilimi (Uh1)</span>
+                        <span class="param-val" id="valUh1">34500 V (34.5 kV)</span>
+                    </div>
+                    <input type="range" class="range-slider" id="sliderUh1" min="1000" max="66000" step="1000" value="34500" oninput="updateParams()">
+                </div>
+
+                <div class="param-group">
+                    <div class="param-header">
+                        <span>Sarım Oranı (N1 / N2)</span>
+                        <span class="param-val" id="valTurns">86.25</span>
+                    </div>
+                    <input type="range" class="range-slider" id="sliderTurns" min="1" max="150" step="0.5" value="86.25" oninput="updateParams()">
+                </div>
+
+                <div class="param-group">
+                    <div class="param-header">
+                        <span>Şebeke Frekansı (f)</span>
+                        <span class="param-val" id="valFreq">50 Hz</span>
+                    </div>
+                    <input type="range" class="range-slider" id="sliderFreq" min="10" max="100" step="5" value="50" oninput="updateParams()">
+                </div>
+
+                <div class="param-group">
+                    <div class="param-header">
+                        <span>Yük Gücü (S_n)</span>
+                        <span class="param-val" id="valLoad">630 kVA</span>
+                    </div>
+                    <input type="range" class="range-slider" id="sliderLoad" min="50" max="2500" step="50" value="630" oninput="updateParams()">
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ORTA BÖLÜM: 3D THREE.JS VIEWPORT -->
+        <section class="viewport-center">
+            
+            <div id="webgl-canvas-container"></div>
+
+            <!-- MANYEİK AKI CANLI GÖSTERGE KUTUSU (SOL ÜST) -->
+            <div class="flux-hud-box">
+                <div style="font-weight:700; color:#fff; display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                    <i class="fas fa-stream" style="color:#38bdf8;"></i> 3 Fazlı Manyetik Akı (Φ)
+                </div>
+                <div class="flux-leg-indicator">
+                    <span style="color:#ef4444;"><b style="color:#ef4444;">●</b> A Kolonu (0°):</span>
+                    <div class="flux-bar-container"><div class="flux-bar-fill" id="barFluxA" style="background:#ef4444;"></div></div>
+                    <span id="txtFluxA">+0.85 Wb</span>
+                </div>
+                <div class="flux-leg-indicator">
+                    <span style="color:#facc15;"><b style="color:#facc15;">●</b> B Kolonu (120°):</span>
+                    <div class="flux-bar-container"><div class="flux-bar-fill" id="barFluxB" style="background:#facc15;"></div></div>
+                    <span id="txtFluxB">-0.42 Wb</span>
+                </div>
+                <div class="flux-leg-indicator">
+                    <span style="color:#38bdf8;"><b style="color:#38bdf8;">●</b> C Kolonu (240°):</span>
+                    <div class="flux-bar-container"><div class="flux-bar-fill" id="barFluxC" style="background:#38bdf8;"></div></div>
+                    <span id="txtFluxC">-0.43 Wb</span>
+                </div>
+                <div style="font-size:0.68rem; color:#94a3b8; margin-top:6px; border-top:1px solid rgba(255,255,255,0.08); padding-top:4px;">
+                    Kirchhoff Manyetik Kuralı: ΦA + ΦB + ΦC = 0 (Dengeli)
+                </div>
+            </div>
+
+            <div class="viewport-hud">
+                <button type="button" class="hud-btn active" id="btnToggleFlux" onclick="toggleFlux()">
+                    <i class="fas fa-stream"></i> Manyetik Akı Çizgileri
+                </button>
+                <button type="button" class="hud-btn active" id="btnToggleCoils" onclick="toggleCoils()">
+                    <i class="fas fa-layer-group"></i> Sargıları Göster
+                </button>
+                <button type="button" class="hud-btn" id="btnToggleXRay" onclick="toggleXRay()">
+                    <i class="fas fa-eye"></i> X-Ray / Şeffaf
+                </button>
+                <button type="button" class="hud-btn" onclick="resetCamera()">
+                    <i class="fas fa-camera"></i> Kamerayı Sıfırla
+                </button>
+            </div>
+
+            <!-- ALT TELEMETRİ HUD -->
+            <div class="speed-overlay-hud">
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Sekonder Hat Gerilimi (Uh2)</div>
+                    <div class="speed-hud-val" id="hudUh2" style="color:var(--accent-green);">400 V</div>
+                </div>
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Sekonder Faz Gerilimi (Uf2)</div>
+                    <div class="speed-hud-val" id="hudUf2" style="color:var(--accent-cyan);">230 V</div>
+                </div>
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Sekonder Hat Akımı (Ih2)</div>
+                    <div class="speed-hud-val" id="hudIh2" style="color:var(--accent-amber);">909 A</div>
+                </div>
+                <div class="speed-hud-item">
+                    <div class="speed-hud-label">Saat Grubu Kayması</div>
+                    <div class="speed-hud-val" id="hudShift" style="color:var(--accent-rose);">-30° (Saat 11)</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- SAĞ PANEL: FAZÖR ANALİZİ, OSİLOSKOP & FORMÜL PUSULASI -->
+        <aside class="right-sidebar">
+
+            <nav class="tab-nav">
+                <button type="button" class="tab-nav-btn active" onclick="switchRightTab('phasor', this)">
+                    <i class="fas fa-clock"></i> Fazör & Saat Grubu
+                </button>
+                <button type="button" class="tab-nav-btn" onclick="switchRightTab('waves', this)">
+                    <i class="fas fa-wave-square"></i> Sinüs Dalgaları
+                </button>
+                <button type="button" class="tab-nav-btn" onclick="switchRightTab('math', this)">
+                    <i class="fas fa-square-root-alt"></i> Formül Pusulası
+                </button>
+            </nav>
+
+            <!-- SEKME 1: FAZÖR & SAAT DİYAGRAMI -->
+            <div class="tab-content active" id="tab-phasor">
+                <div class="chart-box">
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between;">
+                        <span>Vektörel Saat Kadranı & Fazörler</span>
+                        <span id="txtClockHours" style="color:var(--accent-cyan);">Saat: 11 (330° / -30°)</span>
+                    </div>
+                    <div class="clock-diagram-container">
+                        <canvas id="phasorCanvas" class="chart-canvas" style="height:220px;"></canvas>
+                    </div>
+                </div>
+
+                <div class="formula-card indigo">
+                    <div class="formula-name">
+                        <span>Gerilim Dönüştürme Oranı (k)</span>
+                        <span id="valRatioK" style="color:var(--accent-cyan);">k = 86.25</span>
+                    </div>
+                    <div class="formula-desc">
+                        k = Uh1 / Uh2 = √3 · (N1 / N2)<br>
+                        Primer Hat Gerilimi: <b id="lblUh1Detail">34500 V</b><br>
+                        Sekonder Hat Gerilimi: <b id="lblUh2Detail">400 V</b>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 2: 3 FAZLI SİNÜS DALGALARI OSİLOSKOP -->
+            <div class="tab-content" id="tab-waves">
+                <div class="chart-box">
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+                        <span>3 Fazlı Gerilim Dalga Formu (A, B, C Fazları)</span>
+                    </div>
+                    <canvas id="wavesCanvas" class="chart-canvas" style="height:200px;"></canvas>
+                </div>
+                <div style="display:flex; justify-content:space-around; font-size:0.75rem; color:var(--text-muted);">
+                    <span><b style="color:#ef4444;">■</b> Faz A (0°)</span>
+                    <span><b style="color:#facc15;">■</b> Faz B (-120°)</span>
+                    <span><b style="color:#3b82f6;">■</b> Faz C (-240°)</span>
+                </div>
+            </div>
+
+            <!-- SEKME 3: NE NEREDEN BULUNUR? MATEMATİK PUSULASI -->
+            <div class="tab-content" id="tab-math">
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;">
+                    🧭 <b>Transformatör Sınavı & Pratik Pusula:</b>
+                </div>
+
+                <div class="formula-card">
+                    <div class="formula-name">
+                        <span>Yıldız Bağlantı (Y / YN)</span>
+                    </div>
+                    <div class="formula-eq">Uh = √3 · Uf &nbsp;|&nbsp; Ih = If</div>
+                    <div class="formula-desc">
+                        Hat gerilimi faz geriliminin √3 katıdır. Hat akımı doğrudan sargı akımına eşittir. Nötr noktası topraklanarak sıfır bileşen akımlarına yol sağlanır.
+                    </div>
+                </div>
+
+                <div class="formula-card amber">
+                    <div class="formula-name">
+                        <span>Üçgen Bağlantı (D / d)</span>
+                    </div>
+                    <div class="formula-eq">Uh = Uf &nbsp;|&nbsp; Ih = √3 · If</div>
+                    <div class="formula-desc">
+                        Hat gerilimi faz gerilimine eşittir. Hat akımı faz akımının √3 katıdır. 3. harmonik akımları üçgen döngü içinde kapalı dolaşır, şebekeye yansımaz!
+                    </div>
+                </div>
+
+                <div class="formula-card green">
+                    <div class="formula-name">
+                        <span>Zigzag Bağlantı (Z / z)</span>
+                    </div>
+                    <div class="formula-eq">Uf = √3 · U_yarım</div>
+                    <div class="formula-desc">
+                        Her faz sargısı iki yarım bobine (N2/2) bölünür ve farklı bacaklardaki yarımlar ters seri bağlanır. Normal yıldıza göre %15.5 daha fazla bakır tel sarımı gerektirir ancak nötr kaymasını tamamen önler.
+                    </div>
+                </div>
+
+                <div class="formula-card rose">
+                    <div class="formula-name">
+                        <span>Saat Grubu Açısı Bulma</span>
+                    </div>
+                    <div class="formula-eq">Açı = Saat_Sayısı · 30°</div>
+                    <div class="formula-desc">
+                        Örn: Saat 11 = 11 · 30° = 330° (veya -30° geridedir). Saat 5 = 5 · 30° = 150° gecikmedir.
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <script>
+        var params = {
+            group: 'Yd11',
+            Uh1: 34500,
+            turns: 86.25,
+            f: 50,
+            load: 630,
+            showCoils: true,
+            showFlux: true,
+            isXRay: false
+        };
+
+        var state = {
+            Uh2: 400,
+            Uf2: 230,
+            Ih2: 909,
+            shiftDeg: -30,
+            clockNum: 11,
+            isRunning: true,
+            simSpeed: 1.0,
+            singleStep: false,
+            time: 0
+        };
+
+        var groupDetails = {
+            'Yy0': { shift: 0, clock: 0, desc: 'Y-y 0: Dengeli yükler için ideal. Giriş ve çıkış aynı fazdadır. 3. harmonik gerilim distorsiyonu uyarısı vardır.' },
+            'Dd0': { shift: 0, clock: 0, desc: 'D-d 0: Çok yüksek akım hatları için ideal. 3. harmonik akımları üçgen döngü içinde hapsolur, hatta yansımaz.' },
+            'Yd11': { shift: -30, clock: 11, desc: 'Y-d 11: Tipik alçaltıcı trafo modeli (enerji iletiminden dağıtım barasına). Sekonder 30° geridedir.' },
+            'Dy11': { shift: 30, clock: 11, desc: 'D-y 11: Tipik santral çıkış yükseltici ve tüketici dağıtım trafosu (400V/230V nötr elde edilir).' },
+            'Yz11': { shift: -30, clock: 11, desc: 'Y-z 11 (Zigzag): Aşırı dengesiz yüklerde nötr kaymasını tamamen engeller, manyetik akıyı dengeler.' },
+            'Yd5': { shift: 150, clock: 5, desc: 'Y-d 5: Ters kutup veya farklı faz sırası bağlantısıyla +150° faz kayması elde edilir.' }
+        };
+
+        /* THREE.JS 3D NÜVE, SARGI VE GÖRSEL MANYEİK AKI DÖNGÜLERİ */
+        var scene, camera, renderer, controls;
+        var coreGroup, coilsGroup, fluxGroup;
+        var fluxStreams = []; // 3 Bacak için manyetik akı parçacık ve ok dizisi
+        var legMeshes = [];
+
+        function init3D() {
+            var container = document.getElementById('webgl-canvas-container');
+            var width = container.clientWidth;
+            var height = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a101d);
+
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            camera.position.set(2.8, 3.2, 6.2);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(0, 0, 0);
+
+            var ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+            scene.add(ambientLight);
+
+            var keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            keyLight.position.set(6, 8, 6);
+            scene.add(keyLight);
+
+            var cyanLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+            cyanLight.position.set(-6, -2, -4);
+            scene.add(cyanLight);
+
+            var grid = new THREE.GridHelper(12, 24, 0x1e293b, 0x0f172a);
+            grid.position.y = -2.1;
+            scene.add(grid);
+
+            buildTransformerModel();
+
+            window.addEventListener('resize', onWindowResize);
+            animate();
+        }
+
+        function buildTransformerModel() {
+            if (coreGroup) scene.remove(coreGroup);
+
+            coreGroup = new THREE.Group();
+            coilsGroup = new THREE.Group();
+            fluxGroup = new THREE.Group();
+            fluxStreams = [];
+            legMeshes = [];
+
+            var legDist = 1.85;
+            var legWidth = 0.58;
+            var legHeight = 3.0;
+
+            // NÜVE MALZEMESİ: Akı açıldığında yarı saydam kristal/lamine saç görünümüne geçer, akı %100 net görünür!
+            var isFluxActive = params.showFlux;
+            var coreOpacity = isFluxActive ? 0.20 : (params.isXRay ? 0.25 : 0.95);
+            var coreMat = new THREE.MeshStandardMaterial({
+                color: isFluxActive ? 0x1e293b : 0x334155,
+                metalness: isFluxActive ? 0.2 : 0.85,
+                roughness: 0.3,
+                transparent: isFluxActive || params.isXRay,
+                opacity: coreOpacity,
+                depthWrite: !(isFluxActive || params.isXRay),
+                side: THREE.DoubleSide
+            });
+
+            var edgeMat = new THREE.LineBasicMaterial({
+                color: isFluxActive ? 0x38bdf8 : 0x64748b,
+                transparent: true,
+                opacity: isFluxActive ? 0.85 : 0.4
+            });
+
+            function addBoxWithEdges(parent, geo, mat, pos) {
+                var mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(pos);
+                parent.add(mesh);
+                var edgeGeo = new THREE.EdgesGeometry(geo);
+                var edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+                edgeLines.position.copy(pos);
+                parent.add(edgeLines);
+                return mesh;
+            }
+
+            // 1. 3 DİKEY NÜVE KOLONU (A, B, C Bacakları)
+            var legGeo = new THREE.BoxGeometry(legWidth, legHeight, legWidth);
+            for (var i = -1; i <= 1; i++) {
+                var legMesh = addBoxWithEdges(coreGroup, legGeo, coreMat, new THREE.Vector3(i * legDist, 0, 0));
+                legMeshes.push(legMesh);
+            }
+
+            // 2. ÜST VE ALT BOYUNDURUKLAR (YOKES)
+            var yokeLength = legDist * 2 + legWidth + 0.3;
+            var yokeGeo = new THREE.BoxGeometry(yokeLength, legWidth, legWidth);
+            var topYoke = addBoxWithEdges(coreGroup, yokeGeo, coreMat, new THREE.Vector3(0, legHeight / 2 + legWidth / 2, 0));
+            var botYoke = addBoxWithEdges(coreGroup, yokeGeo, coreMat, new THREE.Vector3(0, -legHeight / 2 - legWidth / 2, 0));
+
+            // Nüve Sıkıştırma Profilleri (Demir Cıvatalı Konstrüksiyon)
+            var clampMat = new THREE.MeshStandardMaterial({
+                color: 0x0f172a,
+                metalness: 0.9,
+                roughness: 0.2,
+                transparent: isFluxActive,
+                opacity: isFluxActive ? 0.45 : 1.0,
+                depthWrite: !isFluxActive
+            });
+            var clamp1 = new THREE.Mesh(new THREE.BoxGeometry(yokeLength * 1.02, 0.1, legWidth * 1.2), clampMat);
+            clamp1.position.set(0, legHeight / 2 + legWidth / 2 + 0.15, 0);
+            coreGroup.add(clamp1);
+            var clamp2 = new THREE.Mesh(new THREE.BoxGeometry(yokeLength * 1.02, 0.1, legWidth * 1.2), clampMat);
+            clamp2.position.set(0, -legHeight / 2 - legWidth / 2 - 0.15, 0);
+            coreGroup.add(clamp2);
+
+            // Porselen Yüksek Gerilim İzolatörleri (Bushings - Üstte 3 Faz A, B, C)
+            var bushMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.1, metalness: 0.1 });
+            for (var b = -1; b <= 1; b++) {
+                var bush = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.65, 12), bushMat);
+                bush.position.set(b * legDist, legHeight / 2 + legWidth + 0.35, 0);
+                coreGroup.add(bush);
+            }
+
+            // 3. SARGI BOBİNLERİ (Primer: Üst, Sekonder: Alt)
+            var phaseColors = [0xef4444, 0xfacc15, 0x3b82f6]; // Faz A=Kırmızı, B=Sarı, C=Mavi
+            var coilOpacity = isFluxActive ? 0.50 : (params.isXRay ? 0.3 : 1.0);
+            var coilDepthWrite = !(isFluxActive || params.isXRay);
+
+            for (var c = -1; c <= 1; c++) {
+                var pCol = phaseColors[c + 1];
+
+                // Primer Sargı (Bakır Silindir)
+                var priMat = new THREE.MeshStandardMaterial({
+                    color: 0xb45309,
+                    metalness: 0.6,
+                    roughness: 0.3,
+                    transparent: isFluxActive || params.isXRay,
+                    opacity: coilOpacity,
+                    depthWrite: coilDepthWrite
+                });
+                var priGeo = new THREE.CylinderGeometry(0.56, 0.56, 1.05, 32);
+                var priMesh = new THREE.Mesh(priGeo, priMat);
+                priMesh.position.set(c * legDist, 0.65, 0);
+                coilsGroup.add(priMesh);
+
+                // Sekonder Sargı
+                var secMat = new THREE.MeshStandardMaterial({
+                    color: pCol,
+                    metalness: 0.5,
+                    roughness: 0.3,
+                    emissive: pCol,
+                    emissiveIntensity: isFluxActive ? 0.35 : 0.2,
+                    transparent: isFluxActive || params.isXRay,
+                    opacity: coilOpacity,
+                    depthWrite: coilDepthWrite
+                });
+
+                if (params.group === 'Yz11') {
+                    // Zigzag İki Parça
+                    var zMesh1 = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.48, 32), secMat);
+                    zMesh1.position.set(c * legDist, -0.28, 0);
+                    var zMesh2 = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.48, 32), secMat);
+                    zMesh2.position.set(c * legDist, -0.85, 0);
+                    coilsGroup.add(zMesh1);
+                    coilsGroup.add(zMesh2);
+                } else {
+                    var secMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 1.05, 32), secMat);
+                    secMesh.position.set(c * legDist, -0.65, 0);
+                    coilsGroup.add(secMesh);
+                }
+            }
+
+            // 4. PARLAK VE CANLI MANYETİK AKI (FLUX) GÖRSELLEŞTİRMESİ
+            // Bobinlerin ve nüvenin önünde (Z = ±0.68) ASLA KAPANMAYAN, PARLAK 3D AKI ÇİZGİLERİ VE HAREKETLİ IŞIK OKLARI!
+            var fluxNeonColors = [0xff3344, 0xffcc00, 0x00f0ff]; // Faz A (Kırmızı), Faz B (Sarı), Faz C (Camgöbeği)
+
+            var frontZ = 0.68; // Bobinlerin dış yarıçapı 0.56 olduğundan 0.68'de her zaman engelsiz parlar!
+
+            for (var k = -1; k <= 1; k++) {
+                var legIndex = k + 1;
+                var nColor = fluxNeonColors[legIndex];
+
+                // Bacak boyu uzanan parlak neon akı hattı (Ön yüzeyde)
+                var lineMat = new THREE.MeshBasicMaterial({
+                    color: nColor,
+                    transparent: true,
+                    opacity: 0.90
+                });
+                var verticalLine = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, legHeight * 1.05, 12), lineMat);
+                verticalLine.position.set(k * legDist, 0, frontZ);
+                fluxGroup.add(verticalLine);
+
+                // Nüve içindeki iç akı sütunu (yarı saydam nüve içinden görünen sütun)
+                var innerTube = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, legHeight, 16), new THREE.MeshBasicMaterial({
+                    color: nColor,
+                    transparent: true,
+                    opacity: 0.35,
+                    wireframe: true
+                }));
+                innerTube.position.set(k * legDist, 0, 0);
+                fluxGroup.add(innerTube);
+
+                // Bu bacak boyunca akan hareketli parlak ışık partikülleri ve yön okları
+                var particlesInLeg = [];
+                var count = 12;
+                for (var pi = 0; pi < count; pi++) {
+                    var partMat = new THREE.MeshBasicMaterial({ color: nColor });
+
+                    // Işık topu
+                    var sphere = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), partMat);
+                    // Işık yön oku (koni)
+                    var cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 12), partMat);
+                    cone.position.y = 0.14;
+
+                    var arrowGroup = new THREE.Group();
+                    arrowGroup.add(sphere);
+                    arrowGroup.add(cone);
+
+                    var initProgress = (pi / count);
+                    arrowGroup.position.set(k * legDist, (initProgress - 0.5) * legHeight, frontZ);
+                    fluxGroup.add(arrowGroup);
+
+                    particlesInLeg.push({
+                        group: arrowGroup,
+                        cone: cone,
+                        progress: initProgress,
+                        legX: k * legDist,
+                        tube: verticalLine
+                    });
+                }
+
+                fluxStreams.push({
+                    legIndex: legIndex,
+                    color: nColor,
+                    particles: particlesInLeg,
+                    phaseAngle: (legIndex * 120 * Math.PI) / 180
+                });
+            }
+
+            // ÜST VE ALT BOYUNDURUK (YOKE) BAĞLANTI AKI ÇİZGİLERİ
+            // Manyetik devre kapalı devredir (ΣΦ = 0, Kirchoff Manyetik Akı Kanunu)
+            var yokeLineMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+            var topYokeY = legHeight / 2 + legWidth / 2;
+            var botYokeY = -legHeight / 2 - legWidth / 2;
+
+            var topLoopMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, yokeLength * 0.92, 12), yokeLineMat);
+            topLoopMesh.rotation.z = Math.PI / 2;
+            topLoopMesh.position.set(0, topYokeY, frontZ);
+            fluxGroup.add(topLoopMesh);
+
+            var botLoopMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, yokeLength * 0.92, 12), yokeLineMat);
+            botLoopMesh.rotation.z = Math.PI / 2;
+            botLoopMesh.position.set(0, botYokeY, frontZ);
+            fluxGroup.add(botLoopMesh);
+
+            // Nüve pencereleri içinde kapalı manyetik akı döngü halkaları (Glowing 3D Torus Loops)
+            var windowMat1 = new THREE.MeshBasicMaterial({ color: 0xff8800, transparent: true, opacity: 0.75, wireframe: true });
+            var loop1 = new THREE.Mesh(new THREE.TorusGeometry(legDist * 0.48, 0.03, 8, 32), windowMat1);
+            loop1.position.set(-legDist / 2, 0, 0);
+            fluxGroup.add(loop1);
+
+            var windowMat2 = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.75, wireframe: true });
+            var loop2 = new THREE.Mesh(new THREE.TorusGeometry(legDist * 0.48, 0.03, 8, 32), windowMat2);
+            loop2.position.set(legDist / 2, 0, 0);
+            fluxGroup.add(loop2);
+
+            coreGroup.add(coilsGroup);
+            coreGroup.add(fluxGroup);
+            scene.add(coreGroup);
+
+            coilsGroup.visible = params.showCoils;
+            fluxGroup.visible = params.showFlux;
+        }
+
+        /* 3D SAHNE & MANYETİK AKI ANİMASYON DÖNGÜSÜ */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            var speedMultiplier = state.simSpeed || 1.0;
+            if (state.isRunning || state.singleStep) {
+                state.time += 0.035 * speedMultiplier;
+                state.singleStep = false;
+
+                var legHeight = 3.0;
+
+                if (params.showFlux) {
+                    fluxGroup.visible = true;
+
+                    // 3 Fazlı Sinüzoidal Akı Değerleri
+                    var phiA = Math.sin(state.time);
+                    var phiB = Math.sin(state.time - (2 * Math.PI / 3));
+                    var phiC = Math.sin(state.time - (4 * Math.PI / 3));
+
+                    var phis = [phiA, phiB, phiC];
+
+                    // Her bacak akısının animasyonu
+                    for (var s = 0; s < fluxStreams.length; s++) {
+                        var stream = fluxStreams[s];
+                        var phiVal = phis[s]; // Anlık akı genliği (-1 .. +1)
+                        var speed = phiVal * 0.045 * speedMultiplier; // Akının büyüklüğüne ve yönüne göre hız
+
+                        for (var p = 0; p < stream.particles.length; p++) {
+                            var part = stream.particles[p];
+                            part.progress += speed;
+
+                            if (part.progress > 1.0) part.progress -= 1.0;
+                            if (part.progress < 0.0) part.progress += 1.0;
+
+                            part.group.position.y = (part.progress - 0.5) * legHeight;
+
+                            // Akının yönüne göre ok yönü (Yukarı veya Aşağı)
+                            if (phiVal >= 0) {
+                                part.cone.rotation.x = 0; // Yukarı bakar
+                            } else {
+                                part.cone.rotation.x = Math.PI; // Aşağı bakar
+                            }
+
+                            // Akı yoğunluğuna göre parıltı ölçeği
+                            var scale = 0.6 + Math.abs(phiVal) * 0.7;
+                            part.group.scale.set(scale, scale, scale);
+                        }
+                    }
+
+                    // Canlı HUD Akı Göstergelerini Güncelle
+                    updateFluxHUD(phiA, phiB, phiC);
+                } else {
+                    fluxGroup.visible = false;
+                }
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function setSimSpeed(val) {
+            state.simSpeed = val;
+            var btns = document.querySelectorAll('.speed-btn');
+            btns.forEach(function (b) {
+                b.classList.toggle('active', parseFloat(b.dataset.speed) === val);
+            });
+        }
+
+        function togglePlayPause() {
+            state.isRunning = !state.isRunning;
+            var btn = document.getElementById('btnPlayPause');
+            btn.innerHTML = state.isRunning ? '<i class="fas fa-pause"></i> Duraklat' : '<i class="fas fa-play"></i> Başlat';
+            btn.classList.toggle('active', !state.isRunning);
+        }
+
+        function stepFrame() {
+            state.singleStep = true;
+            if (!state.isRunning) {
+                state.time += 0.035 * (state.simSpeed || 1.0);
+                var phiA = Math.sin(state.time);
+                var phiB = Math.sin(state.time - (2 * Math.PI / 3));
+                var phiC = Math.sin(state.time - (4 * Math.PI / 3));
+                updateFluxHUD(phiA, phiB, phiC);
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.addEventListener('keydown', function (e) {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+        });
+
+        function updateFluxHUD(a, b, c) {
+            document.getElementById('txtFluxA').textContent = (a >= 0 ? '+' : '') + (a * 1.45).toFixed(2) + ' Wb';
+            document.getElementById('txtFluxB').textContent = (b >= 0 ? '+' : '') + (b * 1.45).toFixed(2) + ' Wb';
+            document.getElementById('txtFluxC').textContent = (c >= 0 ? '+' : '') + (c * 1.45).toFixed(2) + ' Wb';
+
+            document.getElementById('barFluxA').style.width = Math.round(Math.abs(a) * 100) + '%';
+            document.getElementById('barFluxB').style.width = Math.round(Math.abs(b) * 100) + '%';
+            document.getElementById('barFluxC').style.width = Math.round(Math.abs(c) * 100) + '%';
+        }
+
+        function onWindowResize() {
+            var container = document.getElementById('webgl-canvas-container');
+            if (!container) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        /* HESAPLAMALAR VE ÇİZİMLER */
+        function calculatePhysics() {
+            var g = groupDetails[params.group] || groupDetails['Yd11'];
+            state.shiftDeg = g.shift;
+            state.clockNum = g.clock;
+
+            var N1_N2 = params.turns;
+            if (params.group === 'Yd11' || params.group === 'Yd5') {
+                state.Uh2 = params.Uh1 / (Math.sqrt(3) * N1_N2);
+                state.Uf2 = state.Uh2;
+            } else if (params.group === 'Dy11') {
+                state.Uh2 = (params.Uh1 * Math.sqrt(3)) / N1_N2;
+                state.Uf2 = state.Uh2 / Math.sqrt(3);
+            } else if (params.group === 'Yz11') {
+                state.Uh2 = (params.Uh1 / N1_N2);
+                state.Uf2 = state.Uh2 / Math.sqrt(3);
+            } else {
+                state.Uh2 = params.Uh1 / N1_N2;
+                state.Uf2 = state.Uh2 / Math.sqrt(3);
+            }
+
+            var S_va = params.load * 1000;
+            state.Ih2 = S_va / (Math.sqrt(3) * state.Uh2);
+
+            updateUI();
+            drawPhasorClock();
+            drawWaves();
+        }
+
+        function updateUI() {
+            document.getElementById('hudUh2').textContent = state.Uh2.toFixed(1) + ' V';
+            document.getElementById('hudUf2').textContent = state.Uf2.toFixed(1) + ' V';
+            document.getElementById('hudIh2').textContent = state.Ih2.toFixed(0) + ' A';
+            document.getElementById('hudShift').textContent = state.shiftDeg + '° (Saat ' + state.clockNum + ')';
+
+            document.getElementById('valUh1').textContent = params.Uh1 + ' V';
+            document.getElementById('valTurns').textContent = params.turns;
+            document.getElementById('valFreq').textContent = params.f + ' Hz';
+            document.getElementById('valLoad').textContent = params.load + ' kVA';
+
+            document.getElementById('groupFeatureBox').innerHTML = '<b style="color:var(--accent-cyan); display:block; margin-bottom:4px;">' + params.group + ' Modeli:</b>' + (groupDetails[params.group]?.desc || '');
+            document.getElementById('txtClockHours').textContent = 'Saat: ' + state.clockNum + ' (' + state.shiftDeg + '°)';
+            document.getElementById('valRatioK').textContent = 'k = ' + (params.Uh1 / state.Uh2).toFixed(2);
+            document.getElementById('lblUh1Detail').textContent = params.Uh1 + ' V';
+            document.getElementById('lblUh2Detail').textContent = state.Uh2.toFixed(1) + ' V';
+        }
+
+        function drawPhasorClock() {
+            var canvas = document.getElementById('phasorCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var width = canvas.width = canvas.clientWidth * window.devicePixelRatio;
+            var height = canvas.height = canvas.clientHeight * window.devicePixelRatio;
+
+            ctx.clearRect(0, 0, width, height);
+
+            var cX = width / 2;
+            var cY = height / 2;
+            var r = Math.min(width, height) * 0.42;
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            ctx.lineWidth = 1.5 * window.devicePixelRatio;
+            ctx.beginPath();
+            ctx.arc(cX, cY, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = (10 * window.devicePixelRatio) + 'px Fira Code';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (var h = 1; h <= 12; h++) {
+                var ang = (h * 30 - 90) * (Math.PI / 180);
+                var numX = cX + (r - 18 * window.devicePixelRatio) * Math.cos(ang);
+                var numY = cY + (r - 18 * window.devicePixelRatio) * Math.sin(ang);
+                ctx.fillText(h.toString(), numX, numY);
+            }
+
+            // Primer Fazör (Saat 12 - Kırmızı Neon)
+            ctx.shadowColor = '#ef4444';
+            ctx.shadowBlur = 8 * window.devicePixelRatio;
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3.5 * window.devicePixelRatio;
+            ctx.beginPath();
+            ctx.moveTo(cX, cY);
+            ctx.lineTo(cX, cY - r * 0.72);
+            ctx.stroke();
+
+            // Sekonder Fazör (Saat Grubu Açısı - Camgöbeği Neon)
+            var secAng = (state.clockNum * 30 - 90) * (Math.PI / 180);
+            var secX = cX + r * 0.72 * Math.cos(secAng);
+            var secY = cY + r * 0.72 * Math.sin(secAng);
+
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 8 * window.devicePixelRatio;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3.5 * window.devicePixelRatio;
+            ctx.beginPath();
+            ctx.moveTo(cX, cY);
+            ctx.lineTo(secX, secY);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Merkez Düğümü
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(cX, cY, 4.5 * window.devicePixelRatio, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawWaves() {
+            var canvas = document.getElementById('wavesCanvas');
+            if (!canvas) return;
+            var ctx = canvas.getContext('2d');
+            var width = canvas.width = canvas.clientWidth * window.devicePixelRatio;
+            var height = canvas.height = canvas.clientHeight * window.devicePixelRatio;
+
+            ctx.clearRect(0, 0, width, height);
+
+            var cY = height / 2;
+            var amp = height * 0.35;
+            var colors = ['#ef4444', '#facc15', '#3b82f6'];
+
+            // Sıfır Ekseni Kesikli Çizgi
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 1 * window.devicePixelRatio;
+            ctx.setLineDash([4 * window.devicePixelRatio, 4 * window.devicePixelRatio]);
+            ctx.beginPath();
+            ctx.moveTo(0, cY);
+            ctx.lineTo(width, cY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 3 Fazlı Sinüs Dalgaları (Neon Parıltılı)
+            for (var phase = 0; phase < 3; phase++) {
+                ctx.shadowColor = colors[phase];
+                ctx.shadowBlur = 6 * window.devicePixelRatio;
+                ctx.strokeStyle = colors[phase];
+                ctx.lineWidth = 2.5 * window.devicePixelRatio;
+                ctx.beginPath();
+
+                var phaseShift = (phase * 120 * Math.PI) / 180;
+                for (var x = 0; x < width; x++) {
+                    var t = (x / width) * Math.PI * 4;
+                    var y = cY + amp * Math.sin(t - phaseShift);
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+        }
+
+        function setGroup(g) {
+            params.group = g;
+            var btns = document.querySelectorAll('.pill-toggle-group button');
+            btns.forEach(function (b) {
+                b.classList.toggle('active', b.textContent.includes(g.substring(0, 2)));
+            });
+            buildTransformerModel();
+            calculatePhysics();
+        }
+
+        function updateParams() {
+            params.Uh1 = parseFloat(document.getElementById('sliderUh1').value);
+            params.turns = parseFloat(document.getElementById('sliderTurns').value);
+            params.f = parseFloat(document.getElementById('sliderFreq').value);
+            params.load = parseFloat(document.getElementById('sliderLoad').value);
+            calculatePhysics();
+        }
+
+        function toggleCoils() {
+            params.showCoils = !params.showCoils;
+            coilsGroup.visible = params.showCoils;
+            document.getElementById('btnToggleCoils').classList.toggle('active', params.showCoils);
+        }
+
+        function toggleFlux() {
+            params.showFlux = !params.showFlux;
+            document.getElementById('btnToggleFlux').classList.toggle('active', params.showFlux);
+            buildTransformerModel();
+        }
+
+        function toggleXRay() {
+            params.isXRay = !params.isXRay;
+            document.getElementById('btnToggleXRay').classList.toggle('active', params.isXRay);
+            buildTransformerModel();
+        }
+
+        function resetCamera() {
+            camera.position.set(2.8, 3.2, 6.2);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function resetDefaults() {
+            setGroup('Yd11');
+            params.Uh1 = 34500;
+            params.turns = 86.25;
+            params.f = 50;
+            params.load = 630;
+            params.showFlux = true;
+            params.showCoils = true;
+            document.getElementById('sliderUh1').value = 34500;
+            document.getElementById('sliderTurns').value = 86.25;
+            document.getElementById('sliderFreq').value = 50;
+            document.getElementById('sliderLoad').value = 630;
+            resetCamera();
+            buildTransformerModel();
+            calculatePhysics();
+        }
+
+        function switchRightTab(tabId, btn) {
+            document.querySelectorAll('.tab-nav-btn').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-content').forEach(function (c) { c.classList.remove('active'); });
+            btn.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+            if (tabId === 'phasor') setTimeout(drawPhasorClock, 50);
+            if (tabId === 'waves') setTimeout(drawWaves, 50);
+        }
+
+        window.addEventListener('DOMContentLoaded', function () {
+            init3D();
+            calculatePhysics();
+        });
+    </script>
+</body>
+</html>
