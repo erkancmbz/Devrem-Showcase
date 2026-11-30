@@ -110,9 +110,17 @@ Platform bünyesinde geliştirilen tüm simülasyon ve analiz araçları **HiDPI
 
 > **Canlı Aç:** [⚡ 3D Asenkron Motor Laboratuvarı](simulators/asenkron_motor_3d.html) | [⚡ 3D Transformatör Laboratuvarı](simulators/transformator_3d.html)
 
+<div align="center" style="margin:16px 0;">
+  <img src="docs/images/simulators/asenkron_motor_3d_desktop.png" alt="3D Asenkron Motor Canlı Masaüstü Laboratuvar Arayüzü" width="900" style="border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.55); border: 1px solid rgba(56,189,248,0.3);">
+</div>
+
+<div align="center" style="margin:16px 0;">
+  <img src="docs/images/simulators/transformator_3d_desktop.png" alt="3D Transformatör Canlı Masaüstü Laboratuvar Arayüzü" width="900" style="border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.55); border: 1px solid rgba(56,189,248,0.3);">
+</div>
+
 <div align="center" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:14px 0;">
-  <img src="docs/images/simulators/asenkron_motor_3d_wound_rotor.jpg" alt="3D Sargılı Rotor, 3 Kayar Bilezik ve Karbon Fırçalar" width="460" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-  <img src="docs/images/simulators/transformator_3d_flux.png" alt="3D Transformatör Lamine Nüve ve Akı Çizgileri" width="460" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <img src="docs/images/simulators/asenkron_motor_3d_wound_rotor.jpg" alt="3D Sargılı Rotor, 3 Kayar Bilezik ve Karbon Fırçalar" width="445" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <img src="docs/images/simulators/transformator_3d_flux.png" alt="3D Transformatör Lamine Nüve ve Akı Çizgileri" width="445" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
 </div>
 
 * **3D Asenkron Motor Fiziği & Çalışma Mantığı:**
