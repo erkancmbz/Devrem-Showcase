@@ -48,11 +48,11 @@
 > * **%100 Mobil Uyumlu:** Akıcı `clamp()` tipografi, taşmayan 44 mühendislik simülatörü, yatay kaydırılabilir dokunmatik grafik panelleri (`touch-pan`), 44px dokunma hedefleri ve sıfır yatay taşma.
 > * **Sıfır İnternet Bağımlılığı:** Tüm varlıklar ve simülasyon motorları APK içerisine paketlenmiştir, internetiniz olmasa dahi dağ başında veya metroda kesintisiz çalışır.
 
-<div align="center" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:14px 0;">
-  <img src="docs/images/mobile/mobile_01_home_hero.png" alt="Devrem Mobil Ana Sayfa" width="220" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
-  <img src="docs/images/simulators/asenkron_motor_3d_wound_rotor.jpg" alt="3D Sargılı Asenkron Motor Simülatörü" width="280" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); object-fit: cover;">
-  <img src="docs/images/simulators/transformator_3d_flux.png" alt="3D Transformatör Akı Simülatörü" width="280" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); object-fit: cover;">
-  <img src="docs/images/overview/portal_kariyer_ilanlar.png" alt="Devrem Kariyer ve İlan Radarı" width="280" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); object-fit: cover;">
+<div align="center" style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:14px 0;">
+  <img src="docs/images/mobile/mobile_01_home_hero.png" alt="Devrem Mobil Portal Seçim Kapısı" width="220" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
+  <img src="docs/images/mobile/mobile_03_laboratuvar_hub.png" alt="3D Asenkron Motor Mobil Görünümü" width="220" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
+  <img src="docs/images/mobile/mobile_04_bode_filtre_simulasyonu.png" alt="3D Transformatör Mobil Görünümü" width="220" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
+  <img src="docs/images/mobile/mobile_06_kariyer_portal.png" alt="Devrem Mobil Kariyer ve İlan Radarı" width="220" style="border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
 </div>
 
 ---

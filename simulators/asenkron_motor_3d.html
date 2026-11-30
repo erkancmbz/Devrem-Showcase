@@ -712,13 +712,42 @@
             .workspace-container { grid-template-columns: 320px 1fr 340px; }
         }
         @media (max-width: 900px) {
-            .workspace-container {
-                grid-template-columns: 1fr;
-                grid-template-rows: auto 1fr auto;
-                height: auto;
-                overflow-y: auto;
+            .header-bar {
+                padding: 6px 10px;
+                gap: 6px;
             }
-            .viewport-center { height: 460px; }
+            .title-badge { display: none; }
+            .title-group h1 { font-size: 0.88rem; }
+            .speed-control-group { padding: 2px 4px; gap: 2px; }
+            .speed-btn { padding: 2px 5px; font-size: 0.65rem; }
+            .mode-btn { padding: 4px 8px; font-size: 0.72rem; }
+
+            .workspace-container {
+                display: flex;
+                flex-direction: column;
+                height: calc(100vh - 52px);
+                overflow: hidden;
+            }
+            .viewport-center {
+                order: 1;
+                flex: 0 0 55vh;
+                height: 55vh;
+                position: relative;
+            }
+            .left-sidebar {
+                order: 2;
+                flex: 1;
+                overflow-y: auto;
+                border-right: none;
+                border-top: 1px solid var(--border-color);
+            }
+            .right-sidebar {
+                order: 3;
+                flex: 1;
+                overflow-y: auto;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+            }
         }
     </style>
 </head>
