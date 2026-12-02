@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Transformatör V2 (CAD Anatomi & Manyetik Akı Akışı) | DEVREM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        :root {
+            --bg-dark: #060b14;
+            --bg-panel: rgba(11, 18, 32, 0.90);
+            --border-color: rgba(56, 189, 248, 0.22);
+            --accent-cyan: #38bdf8;
+            --accent-amber: #f59e0b;
+            --accent-green: #10b981;
+            --accent-rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(10, 15, 28, 0.7); }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.65); }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-bar {
+            height: 54px;
+            background: rgba(10, 16, 30, 0.96);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            z-index: 30;
+            backdrop-filter: blur(14px);
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .back-btn {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent-cyan);
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .title-group h1 { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #fff; }
+        .v2-badge {
+            font-size: 0.66rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            color: #fff;
+            padding: 2px 9px;
+            border-radius: 99px;
+        }
+
+        .header-right { display: flex; align-items: center; gap: 8px; }
+        .speed-control-group {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            padding: 3px 6px;
+            border-radius: 8px;
+        }
+        .speed-btn {
+            background: transparent; border: none; color: var(--text-muted);
+            padding: 3px 7px; font-size: 0.72rem; font-weight: 600; border-radius: 4px; cursor: pointer;
+        }
+        .speed-btn.active { background: var(--accent-cyan); color: #0f172a; font-weight: 700; }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+        .mode-btn.active { background: rgba(56,189,248,0.2); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+        .workspace-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 350px 1fr 370px;
+            height: calc(100vh - 54px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-sidebar, .right-sidebar {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 20;
+        }
+        .left-sidebar { border-right: 1px solid var(--border-color); }
+        .right-sidebar { border-left: 1px solid var(--border-color); }
+
+        .panel-section { padding: 14px 16px; border-bottom: 1px solid var(--border-color); }
+        .section-title {
+            font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+            color: var(--accent-cyan); margin-bottom: 10px; display: flex; justify-content: space-between;
+        }
+
+        .explode-hero-box {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(56, 189, 248, 0.08));
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .param-group { margin-bottom: 10px; }
+        .param-header { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 5px; color: #cbd5e1; }
+        .param-val { font-family: 'Fira Code', monospace; font-weight: 700; color: var(--accent-cyan); }
+
+        input[type="range"] {
+            -webkit-appearance: none; width: 100%; height: 6px; background: rgba(255,255,255,0.12);
+            border-radius: 4px; outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+            background: var(--accent-cyan); cursor: pointer; box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+        }
+
+        .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+        .preset-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1;
+            padding: 6px 4px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
+        }
+        .preset-btn.active { background: rgba(245,158,11,0.22); border-color: var(--accent-amber); color: #fbbf24; }
+
+        .vec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .vec-btn {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1;
+            padding: 7px 6px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+        }
+        .vec-btn.active { background: rgba(56,189,248,0.2); border-color: var(--accent-cyan); color: #fff; }
+
+        .part-list { display: flex; flex-direction: column; gap: 5px; }
+        .part-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 6px 9px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 7px; font-size: 0.74rem; cursor: pointer;
+        }
+        .part-item.selected { border-color: var(--accent-amber); background: rgba(245,158,11,0.12); }
+        .part-item-left { display: flex; align-items: center; gap: 7px; }
+        .part-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        .viewport-center {
+            position: relative; width: 100%; height: 100%; overflow: hidden;
+            background: radial-gradient(circle at center, #0f172a 0%, #050912 100%);
+            transition: background 0.35s ease;
+        }
+        .viewport-center.cad-light { background: radial-gradient(circle at center, #f1f5f9 0%, #cbd5e1 100%); }
+        #webgl-canvas-container { width: 100%; height: 100%; }
+
+        .viewport-toolbar {
+            position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 6px; background: rgba(11, 18, 32, 0.84);
+            border: 1px solid var(--border-color); padding: 6px 10px; border-radius: 99px;
+            backdrop-filter: blur(12px); z-index: 15; flex-wrap: wrap; justify-content: center; max-width: 92%;
+        }
+        .vp-btn {
+            background: transparent; border: 1px solid transparent; color: #cbd5e1;
+            padding: 5px 11px; border-radius: 99px; font-size: 0.74rem; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 5px; white-space: nowrap;
+        }
+        .vp-btn.active { background: rgba(56,189,248,0.22); border-color: var(--accent-cyan); color: #38bdf8; }
+        .vp-btn.amber-active { background: rgba(245,158,11,0.25); border-color: var(--accent-amber); color: #fbbf24; }
+
+        #callout-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 12; }
+        .callout-tag {
+            position: absolute; transform: translate(-50%, -100%);
+            background: rgba(10, 16, 30, 0.88); border: 1px solid rgba(56, 189, 248, 0.55);
+            color: #f8fafc; padding: 3px 8px; border-radius: 6px; font-size: 0.67rem; font-weight: 700;
+            white-space: nowrap; pointer-events: auto; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); display: flex; align-items: center; gap: 5px;
+        }
+        .callout-tag.active, .callout-tag:hover {
+            border-color: #f59e0b; background: rgba(245, 158, 11, 0.92); color: #0f172a; z-index: 25;
+        }
+        .callout-num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 15px; height: 15px; border-radius: 50%; background: var(--accent-cyan);
+            color: #0f172a; font-size: 0.6rem; font-weight: 800;
+        }
+
+        .viewport-hud {
+            position: absolute; bottom: 14px; left: 16px; right: 16px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            background: rgba(11, 18, 32, 0.86); border: 1px solid var(--border-color);
+            border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(12px); z-index: 14;
+        }
+        .hud-lbl { font-size: 0.64rem; color: var(--text-muted); text-transform: uppercase; }
+        .hud-val { font-family: 'Fira Code', monospace; font-size: 0.94rem; font-weight: 700; color: #fff; margin-top: 2px; display: block; }
+
+        .inspector-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.85));
+            border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 12px;
+        }
+        .inspector-header { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 700; color: #fbbf24; margin-bottom: 6px; }
+        .inspector-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        .meta-chip {
+            font-size: 0.66rem; font-family: 'Fira Code', monospace; padding: 2px 7px; border-radius: 4px;
+            background: rgba(56, 189, 248, 0.12); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+        .inspector-desc { font-size: 0.76rem; line-height: 1.5; color: #cbd5e1; }
+
+        .canvas-box {
+            background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 8px; height: 175px;
+        }
+        canvas { width: 100%; height: 100%; display: block; }
+
+        @media (max-width: 900px) {
+            .v2-badge { display: none; }
+            .workspace-container { display: flex; flex-direction: column; height: calc(100vh - 54px); overflow: hidden; }
+            .viewport-center { order: 1; flex: 0 0 54vh; height: 54vh; }
+            .left-sidebar { order: 2; flex: 1; border-right: none; border-top: 1px solid var(--border-color); }
+            .right-sidebar { order: 3; flex: 1; border-left: none; border-top: 1px solid var(--border-color); }
+            .viewport-hud { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-bar">
+        <div class="header-left">
+            <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> EEM Rehber</a>
+            <div class="title-group">
+                <h1>
+                    <i class="fas fa-bolt" style="color:var(--accent-amber);"></i>
+                    3D Güç Transformatörü Laboratuvarı
+                    <span class="v2-badge">V2 CAD & AKI AKIŞI</span>
+                </h1>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="speed-control-group">
+                <button type="button" class="speed-btn" data-speed="0.2" onclick="setSimSpeed(0.2)">0.2x</button>
+                <button type="button" class="speed-btn" data-speed="0.5" onclick="setSimSpeed(0.5)">0.5x</button>
+                <button type="button" class="speed-btn active" data-speed="1.0" onclick="setSimSpeed(1.0)">1.0x</button>
+                <button type="button" class="speed-btn" data-speed="2.0" onclick="setSimSpeed(2.0)">2.0x</button>
+            </div>
+            <button type="button" class="mode-btn" onclick="stepFrame()"><i class="fas fa-step-forward"></i> Adım</button>
+            <button type="button" class="mode-btn" id="btnPlayPause" onclick="togglePlayPause()"><i class="fas fa-pause"></i> Duraklat</button>
+            <button type="button" class="mode-btn" onclick="resetDefaults()"><i class="fas fa-undo"></i> Sıfırla</button>
+        </div>
+    </header>
+
+    <main class="workspace-container">
+        <aside class="left-sidebar">
+            <!-- 1. PATLATILMIŞ MONTAJ -->
+            <div class="panel-section">
+                <div class="section-title">
+                    <span><i class="fas fa-expand-arrows-alt"></i> CAD Patlatılmış Montaj</span>
+                    <span class="param-val" id="valExplode" style="color:var(--accent-amber);">%35</span>
+                </div>
+                <div class="explode-hero-box">
+                    <div class="param-header"><span>Kazan, Buşing & Sargıları Ayır</span></div>
+                    <input type="range" id="sliderExplode" min="0" max="100" value="35" oninput="setExplosion(this.value)">
+                    <div class="preset-row">
+                        <button type="button" class="preset-btn" id="pre0" onclick="setExplosionPreset(0)">Kapalı (0%)</button>
+                        <button type="button" class="preset-btn active" id="pre35" onclick="setExplosionPreset(35)">Yarı Açık (35%)</button>
+                        <button type="button" class="preset-btn" id="pre100" onclick="setExplosionPreset(100)">Tam Patlak 🚀</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. VEKTÖR GRUBU & PARAMETRELER -->
+            <div class="panel-section">
+                <div class="section-title"><span><i class="fas fa-project-diagram"></i> Bağlantı Grubu & Gerilim</span></div>
+                <div class="vec-grid">
+                    <button type="button" class="vec-btn active" onclick="setVectorGroup('Dyn11', -30, this)">Dyn11</button>
+                    <button type="button" class="vec-btn" onclick="setVectorGroup('Ynd1', 30, this)">Ynd1</button>
+                    <button type="button" class="vec-btn" onclick="setVectorGroup('Yy0', 0, this)">Yy0</button>
+                </div>
+                <div class="param-group" style="margin-top:10px;">
+                    <div class="param-header"><span>Şebeke Frekansı (f)</span><span class="param-val" id="valFreq">50 Hz</span></div>
+                    <input type="range" id="sliderFreq" min="10" max="100" step="5" value="50" oninput="updateTrafoParams()">
+                </div>
+                <div class="param-group" style="margin-bottom:0;">
+                    <div class="param-header"><span>Kademe / Dönüştürme (N1/N2)</span><span class="param-val" id="valRatio">10.0x</span></div>
+                    <input type="range" id="sliderRatio" min="2" max="20" step="1" value="10" oninput="updateTrafoParams()">
+                </div>
+            </div>
+
+            <!-- 3. TRANSFORMATÖR ANATOMİSİ -->
+            <div class="panel-section">
+                <div class="section-title"><span><i class="fas fa-layer-group"></i> Transformatör Anatomisi</span></div>
+                <div class="part-list" id="partListContainer"></div>
+            </div>
+        </aside>
+
+        <!-- ORTA 3D SAHNE -->
+        <section class="viewport-center" id="viewportCenter">
+            <div id="webgl-canvas-container"></div>
+            <div id="callout-overlay"></div>
+
+            <div class="viewport-toolbar">
+                <button type="button" class="vp-btn active" id="btnCutaway" onclick="toggleCutaway()">
+                    <i class="fas fa-scissors"></i> Kazan Kesiti
+                </button>
+                <button type="button" class="vp-btn active" id="btnFlux" onclick="toggleFlux()">
+                    <i class="fas fa-wave-square"></i> Manyetik Akı (Φ)
+                </button>
+                <button type="button" class="vp-btn amber-active" id="btnLabels" onclick="toggleLabels()">
+                    <i class="fas fa-tags"></i> Teknik Etiketler
+                </button>
+                <button type="button" class="vp-btn" id="btnLightStudio" onclick="toggleStudioTheme()">
+                    <i class="fas fa-sun"></i> CAD Katalog Modu
+                </button>
+                <button type="button" class="vp-btn" onclick="resetCamera()">
+                    <i class="fas fa-video"></i> Kamera Sıfırla
+                </button>
+            </div>
+
+            <div class="viewport-hud">
+                <div>
+                    <span class="hud-lbl">Faz A Akısı (ΦA)</span>
+                    <span class="hud-val" id="hudPhiA" style="color:#ef4444;">+0.00 Wb</span>
+                </div>
+                <div>
+                    <span class="hud-lbl">Faz B Akısı (ΦB)</span>
+                    <span class="hud-val" id="hudPhiB" style="color:#facc15;">+0.00 Wb</span>
+                </div>
+                <div>
+                    <span class="hud-lbl">Faz C Akısı (ΦC)</span>
+                    <span class="hud-val" id="hudPhiC" style="color:#38bdf8;">+0.00 Wb</span>
+                </div>
+                <div>
+                    <span class="hud-lbl">Toplam Akı (ΦA+ΦB+ΦC)</span>
+                    <span class="hud-val" style="color:var(--accent-green);">0.00 Wb (Dengeli)</span>
+                </div>
+            </div>
+        </section>
+
+        <aside class="right-sidebar">
+            <div class="panel-section">
+                <div class="section-title"><span><i class="fas fa-microscope"></i> Seçili Parça Müfettişi</span></div>
+                <div class="inspector-card">
+                    <div class="inspector-header" id="inspTitle"><i class="fas fa-microscope"></i> <span>3 Bacaklı Silisli Sac Nüve</span></div>
+                    <div class="inspector-meta" id="inspMeta">
+                        <span class="meta-chip">Malzeme: Yönlendirilmiş Silisli Sac</span>
+                        <span class="meta-chip">Görevi: Kapalı Manyetik Devre</span>
+                    </div>
+                    <p class="inspector-desc" id="inspDesc">
+                        3 fazlı alternatif akımların oluşturduğu manyetik akıyı (ΦA + ΦB + ΦC = 0) en düşük relüktansla taşıyan lamine çekirdektir.
+                    </p>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title"><span><i class="fas fa-compass"></i> Döner Fazör Saati (<span id="lblGroup">Dyn11</span>)</span></div>
+                <div class="canvas-box">
+                    <canvas id="phasorCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title"><span><i class="fas fa-wave-square"></i> Anlık Akı Dalgaları Φ(t)</span></div>
+                <div class="canvas-box" style="height: 155px;">
+                    <canvas id="waveCanvas"></canvas>
+                </div>
+                <p style="font-size:0.72rem; color:#94a3b8; margin-top:8px; line-height:1.45;">
+                    <strong style="color:#38bdf8;">Akı Yönü Kuralı:</strong> Nüve bacakları içinde hareket eden parlak küre ve oklar anlık akının yönünü gösterir. Bir bacaktan yukarı çıkan akı, diğer iki bacaktan aşağı inerek üst/alt boyunduruk üzerinden devresini tamamlar!
+                </p>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        const PART_CATALOG = [
+            { id: 'core', num: 1, name: '3 Bacaklı Lamine Sac Nüve', color: '#64748b', mat: '0.3mm Silisli Sac', role: 'Düşük Relüktanslı Akı Yolu', desc: 'Fuko (eddy) akımı kayıplarını azaltmak için birbirinden vernikle yalıtılmış ince silisli sacların paketlenmesiyle oluşturulmuş 3 fazlı manyetik çekirdektir.' },
+            { id: 'lvCoils', num: 2, name: 'Alçak Gerilim (AG) Sargıları', color: '#38bdf8', mat: 'Yassı Bakır İletken', role: 'Sekonder Enerji Çıkışı (0.4 kV)', desc: 'Yalıtım kolaylığı sağlamak amacıyla nüveye en yakın (iç katmana) sarılan kalın kesitli, yüksek akım kapasiteli bakır sargılardır.' },
+            { id: 'hvCoils', num: 3, name: 'Yüksek Gerilim (YG) Sargıları', color: '#d97706', mat: 'Emaye Bakır Tel', role: 'Primer Şebeke Girişi (34.5 kV)', desc: 'AG sargılarının dışına konsantrik olarak sarılan, çok turlu yüksek gerilim bobinleridir. Aralarında soğutma yağ kanalları bulunur.' },
+            { id: 'tank', num: 4, name: 'Dalga Duvarlı Yağ Kazanı', color: '#2563eb', mat: 'Çelik Sac + Soğutma Kanatları', role: 'Dielektrik Yağ & Soğutma', desc: 'Aktif kısmı (nüve ve sargıları) içine alan, yanlarındaki dalga duvar radyatörlerle transformatör yağını doğal konveksiyonla soğutan çelik tanktır.' },
+            { id: 'hvBushings', num: 5, name: 'YG Porselen Buşingler (İzolatörler)', color: '#a855f7', mat: 'Sırlı Porselen + Pirinç', role: 'Yüksek Gerilim İzolasyonu', desc: '34.5 kV orta/yüksek gerilim hatlarını topraklı çelik kazana temas ettirmeden dışarı çıkaran çok etekli porselen izolatörlerdir.' },
+            { id: 'lvBushings', num: 6, name: 'AG Buşingleri (R, S, T, N)', color: '#f59e0b', mat: 'Porselen / Epoksi', role: 'Alçak Gerilim Çıkış Terminalleri', desc: 'Tüketicilere giden 400V 3 faz (R, S, T) ve Yıldız noktası Nötr (N) çıkış bağlantı terminalleridir.' },
+            { id: 'conservator', num: 7, name: 'Yağ Genleşme Deposu (Konservatör)', color: '#10b981', mat: 'Silindirik Çelik Tank', role: 'Isıl Yağ Genleşmesi', desc: 'Yük altında ısınarak hacmi artan transformatör yağının genleşme payını karşılar ve yağın havayla temasını minimumda tutar.' },
+            { id: 'buchholz', num: 8, name: 'Buchholz Gaz Koruma Rölesi', color: '#ef4444', mat: 'Döküm Gövde + Şamandıra', role: 'İç Arıza & Gaz Algılama', desc: 'Ana kazan ile genleşme deposu arasındaki boruya monte edilir. İç ark oluştuğunda çıkan gazları veya ani yağ akışını algılayıp kesiciyi açtırır.' },
+            { id: 'tapChanger', num: 9, name: 'Kademe Değiştirici (Komütatör)', color: '#fbbf24', mat: 'Pirinç Kontak Mekanizması', role: 'Gerilim Regülasyonu (±%5)', desc: 'Şebeke gerilimindeki dalgalanmaları dengelemek için YG sargı sarım sayısını (%2.5 veya %5 adımlarla) değiştiren mekanizmadır.' }
+        ];
+
+        var state = {
+            isRunning: true,
+            isCutaway: true,
+            showFlux: true,
+            showLabels: true,
+            isLightStudio: false,
+            simSpeed: 1.0,
+            explosionPct: 35,
+            freq: 50,
+            ratio: 10,
+            vectorGroup: 'Dyn11',
+            phaseShiftDeg: -30,
+            selectedPartId: 'core',
+            time: 0
+        };
+
+        let scene, camera, renderer, controls, raycaster, mouse;
+        let trafoRoot;
+        let groups = {};
+        let clickableMeshes = [];
+        let calloutElements = [];
+        let partAnchors3D = {};
+        let fluxFlows = { A: [], B: [], C: [], yokeTop: [], yokeBot: [] };
+
+        function init3D() {
+            const container = document.getElementById('webgl-canvas-container');
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(5.8, 3.8, 6.8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+            const dl1 = new THREE.DirectionalLight(0xffffff, 1.15);
+            dl1.position.set(7, 10, 8);
+            scene.add(dl1);
+            const dl2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
+            dl2.position.set(-7, -3, -6);
+            scene.add(dl2);
+
+            const grid = new THREE.GridHelper(18, 26, 0x38bdf8, 0x1e293b);
+            grid.position.y = -1.95;
+            grid.material.opacity = 0.25;
+            grid.material.transparent = true;
+            scene.add(grid);
+
+            buildCADTransformer();
+            buildPartListUI();
+            buildCalloutOverlay();
+
+            renderer.domElement.addEventListener('click', onCanvasClick);
+            window.addEventListener('resize', onWindowResize);
+            animate();
+        }
+
+        function tagMesh(mesh, partId) {
+            mesh.userData.partId = partId;
+            clickableMeshes.push(mesh);
+            return mesh;
+        }
+
+        function createBushing(height, radius, colorHex, partId) {
+            const g = new THREE.Group();
+            const porcelMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.2, roughness: 0.25 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.15 });
+
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius * 0.65, height, 16), porcelMat);
+            stem.position.y = height / 2;
+            g.add(tagMesh(stem, partId));
+
+            const sheds = 4;
+            for (let i = 0; i < sheds; i++) {
+                const shed = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.7, 0.06, 20), porcelMat);
+                shed.position.y = 0.12 + i * (height * 0.2);
+                g.add(tagMesh(shed, partId));
+            }
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.35, radius * 0.35, 0.14, 12), brassMat);
+            cap.position.y = height + 0.06;
+            g.add(tagMesh(cap, partId));
+            return g;
+        }
+
+        function buildCADTransformer() {
+            if (trafoRoot) scene.remove(trafoRoot);
+            trafoRoot = new THREE.Group();
+            clickableMeshes = [];
+            fluxFlows = { A: [], B: [], C: [], yokeTop: [], yokeBot: [] };
+
+            groups = {
+                core: new THREE.Group(),
+                lvCoils: new THREE.Group(),
+                hvCoils: new THREE.Group(),
+                tank: new THREE.Group(),
+                lidGroup: new THREE.Group(),
+                fluxGroup: new THREE.Group()
+            };
+
+            const cut = state.isCutaway;
+            const legX = [-1.45, 0, 1.45];
+            const phaseColors = [0xef4444, 0xfacc15, 0x38bdf8];
+
+            const steelCoreMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.28, transparent: true, opacity: state.showFlux ? 0.65 : 1.0 });
+            const clampMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.4 });
+            const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.22 });
+            const tankMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, metalness: 0.55, roughness: 0.38, side: THREE.DoubleSide });
+            const cutRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.3, roughness: 0.6, side: THREE.DoubleSide });
+
+            /* 1. 3 BACAKLI LAMİNE NÜVE */
+            legX.forEach(x => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.5, 0.55), steelCoreMat);
+                leg.position.set(x, 0, 0);
+                groups.core.add(tagMesh(leg, 'core'));
+            });
+            // Üst ve Alt Boyunduruk (Yoke)
+            const yokeTop = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.48, 0.58), steelCoreMat);
+            yokeTop.position.set(0, 1.25, 0);
+            groups.core.add(tagMesh(yokeTop, 'core'));
+
+            const yokeBot = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.48, 0.58), steelCoreMat);
+            yokeBot.position.set(0, -1.25, 0);
+            groups.core.add(tagMesh(yokeBot, 'core'));
+
+            // Sıkıştırma Profilleri
+            const clampT = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.14, 0.66), clampMat);
+            clampT.position.set(0, 1.48, 0);
+            groups.core.add(tagMesh(clampT, 'core'));
+
+            /* 2. ALÇAK GERİLİM (AG) & YÜKSEK GERİLİM (YG) SARGILARI */
+            legX.forEach((x, idx) => {
+                // İç AG Sargısı
+                const lvMat = new THREE.MeshStandardMaterial({ color: phaseColors[idx], metalness: 0.55, roughness: 0.28, transparent: true, opacity: 0.92 });
+                const lvCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.75, 28, 1, false, cut ? Math.PI * 0.4 : 0, cut ? Math.PI * 1.6 : Math.PI * 2), lvMat);
+                lvCyl.position.set(x, 0, 0);
+                groups.lvCoils.add(tagMesh(lvCyl, 'lvCoils'));
+
+                // Dış YG Sargısı (Kademeli bakır bobin halkaları)
+                const hvCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 1.65, 28, 1, false, cut ? Math.PI * 0.55 : 0, cut ? Math.PI * 1.45 : Math.PI * 2), copperMat);
+                hvCyl.position.set(x, 0, 0);
+                groups.hvCoils.add(tagMesh(hvCyl, 'hvCoils'));
+            });
+
+            /* 3. DALGA DUVARLI YAĞ KAZANI (TANK) */
+            const tankW = 4.6, tankH = 3.2, tankD = 2.1;
+            const backWall = new THREE.Mesh(new THREE.BoxGeometry(tankW, tankH, 0.08), tankMat);
+            backWall.position.set(0, 0, -tankD / 2);
+            groups.tank.add(tagMesh(backWall, 'tank'));
+
+            const botPlate = new THREE.Mesh(new THREE.BoxGeometry(tankW + 0.2, 0.12, tankD + 0.2), clampMat);
+            botPlate.position.set(0, -tankH / 2 - 0.06, 0);
+            groups.tank.add(tagMesh(botPlate, 'tank'));
+
+            // Sol & Sağ Duvarlar + Radyatör Dalga Kanatları
+            [-1, 1].forEach(side => {
+                const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.08, tankH, tankD), tankMat);
+                sideWall.position.set(side * tankW / 2, 0, 0);
+                groups.tank.add(tagMesh(sideWall, 'tank'));
+
+                for (let r = -3; r <= 3; r++) {
+                    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.26, tankH * 0.85, 0.05), tankMat);
+                    fin.position.set(side * (tankW / 2 + 0.14), 0, r * 0.24);
+                    groups.tank.add(tagMesh(fin, 'tank'));
+                }
+            });
+
+            if (!cut) {
+                const frontWall = new THREE.Mesh(new THREE.BoxGeometry(tankW, tankH, 0.08), tankMat);
+                frontWall.position.set(0, 0, tankD / 2);
+                groups.tank.add(tagMesh(frontWall, 'tank'));
+            } else {
+                // Kesit çerçeve kenarı (kırmızı teknik kesit)
+                const cutEdgeL = new THREE.Mesh(new THREE.BoxGeometry(0.09, tankH, 0.25), cutRedMat);
+                cutEdgeL.position.set(-tankW / 2, 0, tankD / 2 - 0.12);
+                groups.tank.add(tagMesh(cutEdgeL, 'tank'));
+            }
+
+            /* 4. ÜST KAPAK, BUŞİNGLER, GENLEŞME DEPOSU, BUCHHOLZ & KADEME DEĞİŞTİRİCİ */
+            const lidPlate = new THREE.Mesh(new THREE.BoxGeometry(tankW + 0.15, 0.14, tankD + 0.15), clampMat);
+            lidPlate.position.set(0, tankH / 2 + 0.07, 0);
+            groups.lidGroup.add(tagMesh(lidPlate, 'tank'));
+
+            // YG Buşingler (3 Adet)
+            legX.forEach(x => {
+                const hvB = createBushing(0.85, 0.15, 0x7e22ce, 'hvBushings');
+                hvB.position.set(x, tankH / 2 + 0.14, -0.35);
+                groups.lidGroup.add(hvB);
+            });
+
+            // AG Buşingler (4 Adet - R, S, T, N)
+            [-1.35, -0.45, 0.45, 1.35].forEach(x => {
+                const lvB = createBushing(0.52, 0.11, 0xd97706, 'lvBushings');
+                lvB.position.set(x, tankH / 2 + 0.14, 0.55);
+                groups.lidGroup.add(lvB);
+            });
+
+            // Yağ Genleşme Deposu (Conservator)
+            const consTank = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 2.2, 24), new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.5, roughness: 0.35 }));
+            consTank.rotation.z = Math.PI / 2;
+            consTank.position.set(-0.6, tankH / 2 + 1.05, -0.75);
+            groups.lidGroup.add(tagMesh(consTank, 'conservator'));
+
+            // Buchholz Rölesi & Bağlantı Borusu
+            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.9, 12), clampMat);
+            pipe.position.set(-0.6, tankH / 2 + 0.52, -0.75);
+            pipe.rotation.z = 0.25;
+            groups.lidGroup.add(tagMesh(pipe, 'buchholz'));
+
+            const buchBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.24), cutRedMat);
+            buchBox.position.set(-0.6, tankH / 2 + 0.56, -0.75);
+            groups.lidGroup.add(tagMesh(buchBox, 'buchholz'));
+
+            // Kademe Değiştirici Çarkı
+            const tapWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85 }));
+            tapWheel.position.set(1.8, tankH / 2 + 0.24, 0);
+            groups.lidGroup.add(tagMesh(tapWheel, 'tapChanger'));
+
+            /* 5. CANLI MANYETİK AKI AKIŞ PARTİKÜLLERİ & YÖN OKLARI */
+            const fluxKeys = ['A', 'B', 'C'];
+            legX.forEach((x, idx) => {
+                const col = phaseColors[idx];
+                const fMat = new THREE.MeshBasicMaterial({ color: col });
+                for (let i = 0; i < 6; i++) {
+                    const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 10), fMat);
+                    arrow.position.set(x, -1.0 + i * 0.4, 0.34);
+                    groups.fluxGroup.add(arrow);
+                    fluxFlows[fluxKeys[idx]].push({ mesh: arrow, t: i / 6, x: x });
+                }
+            });
+
+            // Üst ve Alt Boyundurukta Yatay Akı Okları (Bacaklar arası dolaşım)
+            for (let yi = 0; yi < 6; yi++) {
+                const fMatY = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+                const topA = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 10), fMatY);
+                topA.rotation.z = -Math.PI / 2;
+                topA.position.set(-1.3 + yi * 0.52, 1.25, 0.34);
+                groups.fluxGroup.add(topA);
+                fluxFlows.yokeTop.push({ mesh: topA, t: yi / 6 });
+
+                const botA = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 10), fMatY);
+                botA.rotation.z = Math.PI / 2;
+                botA.position.set(-1.3 + yi * 0.52, -1.25, 0.34);
+                groups.fluxGroup.add(botA);
+                fluxFlows.yokeBot.push({ mesh: botA, t: yi / 6 });
+            }
+            groups.fluxGroup.visible = state.showFlux;
+
+            Object.keys(groups).forEach(k => trafoRoot.add(groups[k]));
+            scene.add(trafoRoot);
+            applyExplosionPositions();
+        }
+
+        function applyExplosionPositions() {
+            const e = state.explosionPct / 100;
+            if (groups.lidGroup) groups.lidGroup.position.y = e * 1.45;
+            if (groups.tank) groups.tank.position.z = -e * 1.25;
+            if (groups.hvCoils) groups.hvCoils.position.y = e * 0.45;
+            if (groups.hvCoils) groups.hvCoils.position.z = e * 0.95;
+            if (groups.lvCoils) groups.lvCoils.position.z = e * 0.45;
+
+            partAnchors3D = {
+                core: new THREE.Vector3(0, 0.2, 0),
+                lvCoils: new THREE.Vector3(-1.45, -0.3, e * 0.45 + 0.45),
+                hvCoils: new THREE.Vector3(1.45, e * 0.45, e * 0.95 + 0.65),
+                tank: new THREE.Vector3(-2.35, -0.8, -e * 1.25),
+                hvBushings: new THREE.Vector3(0, 2.3 + e * 1.45, -0.35),
+                lvBushings: new THREE.Vector3(1.35, 2.1 + e * 1.45, 0.55),
+                conservator: new THREE.Vector3(-0.6, 2.75 + e * 1.45, -0.75),
+                buchholz: new THREE.Vector3(-0.6, 2.15 + e * 1.45, -0.75),
+                tapChanger: new THREE.Vector3(1.8, 1.9 + e * 1.45, 0)
+            };
+        }
+
+        function setExplosion(val) {
+            state.explosionPct = parseInt(val);
+            document.getElementById('valExplode').textContent = '%' + state.explosionPct;
+            document.getElementById('pre0').classList.toggle('active', state.explosionPct === 0);
+            document.getElementById('pre35').classList.toggle('active', state.explosionPct === 35);
+            document.getElementById('pre100').classList.toggle('active', state.explosionPct === 100);
+            applyExplosionPositions();
+        }
+        function setExplosionPreset(val) { document.getElementById('sliderExplode').value = val; setExplosion(val); }
+
+        function buildPartListUI() {
+            const box = document.getElementById('partListContainer');
+            box.innerHTML = '';
+            PART_CATALOG.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'part-item' + (state.selectedPartId === p.id ? ' selected' : '');
+                el.id = 'part-row-' + p.id;
+                el.innerHTML = `<div class="part-item-left"><span class="part-dot" style="background:${p.color};"></span><span><strong>${p.num}.</strong> ${p.name}</span></div>`;
+                el.onclick = () => selectPart(p.id);
+                box.appendChild(el);
+            });
+        }
+
+        function buildCalloutOverlay() {
+            const overlay = document.getElementById('callout-overlay');
+            overlay.innerHTML = '';
+            calloutElements = [];
+            PART_CATALOG.forEach(p => {
+                const tag = document.createElement('div');
+                tag.className = 'callout-tag' + (state.selectedPartId === p.id ? ' active' : '');
+                tag.id = 'callout-' + p.id;
+                tag.innerHTML = `<span class="callout-num">${p.num}</span><span>${p.name}</span>`;
+                tag.onclick = (e) => { e.stopPropagation(); selectPart(p.id); };
+                overlay.appendChild(tag);
+                calloutElements.push({ id: p.id, el: tag });
+            });
+        }
+
+        function updateCalloutPositions() {
+            const overlay = document.getElementById('callout-overlay');
+            overlay.style.display = state.showLabels ? 'block' : 'none';
+            if (!state.showLabels) return;
+
+            const container = document.getElementById('webgl-canvas-container');
+            const w = container.clientWidth, h = container.clientHeight;
+            calloutElements.forEach(item => {
+                const p3 = partAnchors3D[item.id];
+                if (!p3) return;
+                const v = p3.clone().project(camera);
+                if (v.z > 1) item.el.style.display = 'none';
+                else {
+                    item.el.style.display = 'flex';
+                    item.el.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+                    item.el.style.top = ((-(v.y * 0.5) + 0.5) * h) + 'px';
+                }
+            });
+        }
+
+        function selectPart(partId) {
+            state.selectedPartId = partId;
+            const part = PART_CATALOG.find(x => x.id === partId);
+            if (!part) return;
+            document.querySelectorAll('.part-item').forEach(r => r.classList.remove('selected'));
+            const row = document.getElementById('part-row-' + partId);
+            if (row) row.classList.add('selected');
+            document.querySelectorAll('.callout-tag').forEach(t => t.classList.remove('active'));
+            const tag = document.getElementById('callout-' + partId);
+            if (tag) tag.classList.add('active');
+            document.getElementById('inspTitle').innerHTML = `<i class="fas fa-microscope"></i> <span>${part.num}. ${part.name}</span>`;
+            document.getElementById('inspMeta').innerHTML = `<span class="meta-chip">Malzeme: ${part.mat}</span><span class="meta-chip">Görevi: ${part.role}</span>`;
+            document.getElementById('inspDesc').textContent = part.desc;
+        }
+
+        function onCanvasClick(e) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const hits = raycaster.intersectObjects(clickableMeshes, false);
+            if (hits.length > 0 && hits[0].object.userData.partId) selectPart(hits[0].object.userData.partId);
+        }
+
+        function updateFluxVisuals(dt) {
+            const phiA = Math.sin(state.time);
+            const phiB = Math.sin(state.time - (2 * Math.PI / 3));
+            const phiC = Math.sin(state.time - (4 * Math.PI / 3));
+
+            document.getElementById('hudPhiA').textContent = (phiA >= 0 ? '+' : '') + (phiA * 1.45).toFixed(2) + ' Wb';
+            document.getElementById('hudPhiB').textContent = (phiB >= 0 ? '+' : '') + (phiB * 1.45).toFixed(2) + ' Wb';
+            document.getElementById('hudPhiC').textContent = (phiC >= 0 ? '+' : '') + (phiC * 1.45).toFixed(2) + ' Wb';
+
+            const map = { A: phiA, B: phiB, C: phiC };
+            ['A', 'B', 'C'].forEach(key => {
+                const val = map[key];
+                fluxFlows[key].forEach(item => {
+                    item.t = (item.t + val * dt * 0.65 + 10) % 1;
+                    item.mesh.position.y = -1.1 + item.t * 2.2;
+                    item.mesh.rotation.z = val >= 0 ? 0 : Math.PI;
+                    const s = 0.55 + Math.abs(val) * 0.7;
+                    item.mesh.scale.set(s, s, s);
+                });
+            });
+
+            // Boyunduruk yatay akısı (Faz A ve Faz C farkına göre yönlenir)
+            const yokeFlow = (phiA - phiC) * 0.5;
+            fluxFlows.yokeTop.forEach(item => {
+                item.t = (item.t + yokeFlow * dt * 0.5 + 10) % 1;
+                item.mesh.position.x = -1.4 + item.t * 2.8;
+                item.mesh.rotation.z = yokeFlow >= 0 ? -Math.PI / 2 : Math.PI / 2;
+            });
+            fluxFlows.yokeBot.forEach(item => {
+                item.t = (item.t - yokeFlow * dt * 0.5 + 10) % 1;
+                item.mesh.position.x = -1.4 + item.t * 2.8;
+                item.mesh.rotation.z = yokeFlow >= 0 ? Math.PI / 2 : -Math.PI / 2;
+            });
+
+            drawPhasorClock();
+            drawWaves();
+        }
+
+        function drawPhasorClock() {
+            const canvas = document.getElementById('phasorCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width = canvas.clientWidth * dpr;
+            const h = canvas.height = canvas.clientHeight * dpr;
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.38;
+            ctx.strokeStyle = 'rgba(56,189,248,0.22)';
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+            const cols = ['#ef4444', '#facc15', '#38bdf8'];
+            for (let i = 0; i < 3; i++) {
+                const a = state.time - i * (2 * Math.PI / 3);
+                ctx.strokeStyle = cols[i];
+                ctx.lineWidth = 2.5 * dpr;
+                ctx.beginPath(); ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + R * Math.cos(a), cy - R * Math.sin(a)); ctx.stroke();
+            }
+
+            // Sekonder fazör (Vektör grup kayması)
+            const aSec = state.time + (state.phaseShiftDeg * Math.PI / 180);
+            ctx.strokeStyle = '#10b981';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 2 * dpr;
+            ctx.beginPath(); ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + R * 0.72 * Math.cos(aSec), cy - R * 0.72 * Math.sin(aSec)); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawWaves() {
+            const canvas = document.getElementById('waveCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width = canvas.clientWidth * dpr;
+            const h = canvas.height = canvas.clientHeight * dpr;
+            ctx.clearRect(0, 0, w, h);
+
+            const midY = h / 2, amp = h * 0.36;
+            ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+            ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+            const cols = ['#ef4444', '#facc15', '#38bdf8'];
+            for (let p = 0; p < 3; p++) {
+                ctx.strokeStyle = cols[p];
+                ctx.lineWidth = 2 * dpr;
+                ctx.beginPath();
+                for (let x = 0; x <= w; x += 3) {
+                    const t = state.time + (x / w) * Math.PI * 2;
+                    const y = midY - Math.sin(t - p * (2 * Math.PI / 3)) * amp;
+                    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+        }
+
+        function setVectorGroup(name, shiftDeg, btn) {
+            state.vectorGroup = name;
+            state.phaseShiftDeg = shiftDeg;
+            document.getElementById('lblGroup').textContent = name;
+            btn.parentElement.querySelectorAll('.vec-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function updateTrafoParams() {
+            state.freq = parseFloat(document.getElementById('sliderFreq').value);
+            state.ratio = parseFloat(document.getElementById('sliderRatio').value);
+            document.getElementById('valFreq').textContent = state.freq + ' Hz';
+            document.getElementById('valRatio').textContent = state.ratio.toFixed(1) + 'x';
+        }
+
+        function toggleCutaway() {
+            state.isCutaway = !state.isCutaway;
+            document.getElementById('btnCutaway').classList.toggle('active', state.isCutaway);
+            buildCADTransformer();
+        }
+        function toggleFlux() {
+            state.showFlux = !state.showFlux;
+            document.getElementById('btnFlux').classList.toggle('active', state.showFlux);
+            buildCADTransformer();
+        }
+        function toggleLabels() {
+            state.showLabels = !state.showLabels;
+            document.getElementById('btnLabels').classList.toggle('amber-active', state.showLabels);
+        }
+        function toggleStudioTheme() {
+            state.isLightStudio = !state.isLightStudio;
+            document.getElementById('viewportCenter').classList.toggle('cad-light', state.isLightStudio);
+            document.getElementById('btnLightStudio').classList.toggle('active', state.isLightStudio);
+        }
+        function setSimSpeed(val) {
+            state.simSpeed = val;
+            document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.speed) === val));
+        }
+        function togglePlayPause() {
+            state.isRunning = !state.isRunning;
+            const btn = document.getElementById('btnPlayPause');
+            btn.innerHTML = state.isRunning ? '<i class="fas fa-pause"></i> Duraklat' : '<i class="fas fa-play"></i> Başlat';
+            btn.classList.toggle('active', !state.isRunning);
+        }
+        function stepFrame() {
+            if (!state.isRunning) {
+                const dt = 0.04 * (state.simSpeed || 1.0);
+                state.time += dt;
+                updateFluxVisuals(dt);
+                renderer.render(scene, camera);
+            }
+        }
+        function resetCamera() {
+            camera.position.set(5.8, 3.8, 6.8);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+        function resetDefaults() {
+            setExplosionPreset(35);
+            setSimSpeed(1.0);
+            resetCamera();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (state.isRunning) {
+                const dt = 0.025 * (state.simSpeed || 1.0) * (state.freq / 50);
+                state.time += dt;
+                updateFluxVisuals(dt);
+            }
+            controls.update();
+            updateCalloutPositions();
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('webgl-canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            init3D();
+            selectPart('core');
+        });
+    </script>
+</body>
+</html>
