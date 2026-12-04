@@ -1,13 +1,13 @@
 # ⚡ Devrem Studio (EEM Rehber) — Architectural Showcase & Portfolio
 
 > **Elektrik-Elektronik Mühendisleri İçin Sıfır-Kurulum, Web & 3D WebGL Tabanlı Profesyonel Çalışma & Gelişim İstasyonu**  
-> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 53 interaktif simülatörünü, 3D WebGL elektrik makineleri laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
+> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 54 interaktif simülatörünü, 3D WebGL elektrik makineleri laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
 
 ---
 
 [![Showcase](https://img.shields.io/badge/Showcase-Official_Architecture_Portfolio-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/erkancmbz/Devrem-Showcase)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_WebGL_60FPS-f59e0b?style=for-the-badge&logo=threedotjs&logoColor=white)](simulators/asenkron_motor_3d_v2.html)
-[![Engineering Tools](https://img.shields.io/badge/Laboratory-53_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
+[![Engineering Tools](https://img.shields.io/badge/Laboratory-54_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
 [![Bologna Curriculum](https://img.shields.io/badge/Curriculum-8_Semesters_|_240_AKTS-10b981?style=for-the-badge&logo=gitbook&logoColor=white)](docs/OGRETICI_REHBER.md)
 [![Pure Vanilla Stack](https://img.shields.io/badge/Stack-HTML5_|_CSS3_|_Vanilla_JS-f59e0b?style=for-the-badge&logo=javascript&logoColor=white)](index.html)
 [![Android APK](https://img.shields.io/badge/Android_APK-v2.5.0_Offline-3DDC84?style=for-the-badge&logo=android&logoColor=white)](Devrem-v2.5.0.apk)
@@ -39,8 +39,8 @@
 </table>
 
 <p align="center">
-  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="53 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
-  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 9 EEM disiplini altında toplanmış 49 IDE aracı ve 4 bağımsız tam ekran 3D WebGL simülatörü.</sub>
+  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="54 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
+  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 9 EEM disiplini altında toplanmış 50 IDE aracı ve 4 bağımsız tam ekran 3D WebGL simülatörü.</sub>
 </p>
 
 ---
@@ -142,7 +142,7 @@
 
 ---
 
-## 🔋 3. Güç Elektroniği & Yenilenebilir Enerji (7 Simülatör)
+## 🔋 3. Güç Elektroniği & Yenilenebilir Enerji (8 Simülatör)
 
 <table>
   <tr>
@@ -165,14 +165,19 @@
       <sub><b>SMPS Buck / Boost Güç Tasarım Simülatörü</b></sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/snubber_lab_koyu.png" alt="Snubber Devresi Laboratuvarı RCD RC Turn-On L SOA" width="100%"><br>
+      <sub><b>Snubber Devresi Lab (Turn-Off RCD, Basit RC, Turn-On L &amp; SOA Yörüngesi)</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/solar_mppt_koyu.png" alt="Güneş Paneli PV ve MPPT" width="100%"><br>
+      <sub><b>Fotovoltaik (PV) Güneş Paneli &amp; P&amp;O MPPT Tepe Güç Takipçisi</b></sub>
+    </td>
+  </tr>
 </table>
 
-<p align="center">
-  <img src="docs/images/simulators/solar_mppt_koyu.png" alt="Güneş Paneli PV ve MPPT" width="760"><br>
-  <sub><b>Fotovoltaik (PV) Güneş Paneli &amp; P&amp;O MPPT Tepe Güç Takipçisi</b></sub>
-</p>
-
-* Ayrıca: **AC-AC Gerilim Kontrolcüsü & Siklodönüştürücü** (`Triyak faz kıyıcı, burst mod, f/2, f/3`) ve **Isıl Tasarım & Soğutucu Boyutlandırma** ($T_j \le T_{j,\max}$).
+* Ayrıca: **AC-AC Gerilim Kontrolcüsü & Siklodönüştürücü** (`Triyak faz kıyıcı, burst mod, f/2, f/3`) ve **Isıl Tasarım & Soğutucu Boyutlandırma** ($T_j \le T_{j,\max}$). Snubber Labı içinde $C_s = \frac{I_o t_f}{2 V_d}$, $P_{Rs} = \frac{1}{2} C_s V_d^2 f_s$, SOA güvenli çalışma yörüngesi ve 6 klasik sınav sorusu yer alır.
 
 ---
 
