@@ -177,7 +177,7 @@
   </tr>
 </table>
 
-* Ayrıca: **AC-AC Gerilim Kontrolcüsü & Siklodönüştürücü** (`Triyak faz kıyıcı, burst mod, f/2, f/3`) ve **Isıl Tasarım & Soğutucu Boyutlandırma** ($T_j \le T_{j,\max}$). Snubber Labı içinde $C_s = \frac{I_o t_f}{2 V_d}$, $P_{Rs} = \frac{1}{2} C_s V_d^2 f_s$, SOA güvenli çalışma yörüngesi ve 6 klasik sınav sorusu yer alır.
+* Ayrıca: **AC-AC Gerilim Kontrolcüsü & Siklodönüştürücü** (`Triyak faz kıyıcı, burst mod, f/2, f/3`) ve **Isıl Tasarım & Soğutucu Boyutlandırma** ($T_j \le T_{j,\max}$). Snubber Labı içinde MOSFET + $R_{\text{yük}}-L-D_f$ canlı şeması, $C_s = \frac{I_o t_f}{2 V_d}$, $d_{\min}\text{–}d_{\max}$ & hedef $P_{\text{off}}$ çözücüsü, SOA yörüngesi ve 8 klasik sınav sorusu yer alır.
 
 ---
 
