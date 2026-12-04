@@ -1,13 +1,13 @@
 # ⚡ Devrem Studio (EEM Rehber) — Architectural Showcase & Portfolio
 
 > **Elektrik-Elektronik Mühendisleri İçin Sıfır-Kurulum, Web & 3D WebGL Tabanlı Profesyonel Çalışma & Gelişim İstasyonu**  
-> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 54 interaktif simülatörünü, 3D WebGL elektrik makineleri laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
+> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 55 interaktif simülatörünü, 3D WebGL elektrik makineleri laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
 
 ---
 
 [![Showcase](https://img.shields.io/badge/Showcase-Official_Architecture_Portfolio-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/erkancmbz/Devrem-Showcase)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_WebGL_60FPS-f59e0b?style=for-the-badge&logo=threedotjs&logoColor=white)](simulators/asenkron_motor_3d_v2.html)
-[![Engineering Tools](https://img.shields.io/badge/Laboratory-54_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
+[![Engineering Tools](https://img.shields.io/badge/Laboratory-55_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
 [![Bologna Curriculum](https://img.shields.io/badge/Curriculum-8_Semesters_|_240_AKTS-10b981?style=for-the-badge&logo=gitbook&logoColor=white)](docs/OGRETICI_REHBER.md)
 [![Pure Vanilla Stack](https://img.shields.io/badge/Stack-HTML5_|_CSS3_|_Vanilla_JS-f59e0b?style=for-the-badge&logo=javascript&logoColor=white)](index.html)
 [![Android APK](https://img.shields.io/badge/Android_APK-v2.5.0_Offline-3DDC84?style=for-the-badge&logo=android&logoColor=white)](Devrem-v2.5.0.apk)
@@ -39,8 +39,8 @@
 </table>
 
 <p align="center">
-  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="54 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
-  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 9 EEM disiplini altında toplanmış 50 IDE aracı ve 4 bağımsız tam ekran 3D WebGL simülatörü.</sub>
+  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="55 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
+  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 9 EEM disiplini altında toplanmış 51 IDE aracı ve 4 bağımsız tam ekran 3D WebGL simülatörü.</sub>
 </p>
 
 ---
@@ -181,7 +181,7 @@
 
 ---
 
-## 🔌 4. Devre Teorisi, Analog Elektronik & Yarıiletkenler (9 Simülatör)
+## 🔌 4. Devre Teorisi, Analog Elektronik & Yarıiletkenler (10 Simülatör)
 
 <table>
   <tr>
@@ -204,14 +204,19 @@
       <sub><b>Op-Amp 7 Devre Topolojisi &amp; ±Vcc Doyum Osiloskopu</b></sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/mosfet_analog_kvl_koyu.png" alt="MOSFET ve BJT KVL Gerilim İzleme Oku Labı" width="100%"><br>
+      <sub><b>MOSFET &amp; BJT Analiz Lab: Kaynaktan Hedefe Canlı KVL Oku &amp; Q-Noktası</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/diyot_zener_koyu.png" alt="Zener Regülatörü ve Diyot Labı" width="100%"><br>
+      <sub><b>Zener Regülatörü, Shockley Diyot Karakteristiği &amp; Kırpıcı/Kenetleyici Lab</b></sub>
+    </td>
+  </tr>
 </table>
 
-<p align="center">
-  <img src="docs/images/simulators/diyot_zener_koyu.png" alt="Zener Regülatörü ve Diyot Labı" width="760"><br>
-  <sub><b>Zener Regülatörü, Shockley Diyot Karakteristiği &amp; Kırpıcı/Kenetleyici Lab</b></sub>
-</p>
-
-* Ayrıca: **Devre Analizi 2 (AC Y-Δ & Dengesiz Köprüler)**, **AC Empedans & Rezonans (RLC)**, **RLC Geçici Rejim (Transient)** ve **BJT Küçük Sinyal (Q-Point)**.
+* Ayrıca: **Devre Analizi 2 (AC Y-Δ & Dengesiz Köprüler)**, **AC Empedans & Rezonans (RLC)**, **RLC Geçici Rejim (Transient)** ve **BJT Küçük Sinyal (Q-Point)**. Snubber Labı ayrıca **MOSFET $R_{DS(\text{on})}$ & Miller Platosu** sekmesini barındırır.
 
 ---
 
