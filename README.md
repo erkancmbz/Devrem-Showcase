@@ -133,6 +133,31 @@
   <sub><b>1.9 3D Elektrikli Araç (EV) Güç Aktarma &amp; BMS:</b> 400V/800V Mimari, 32-Hücre BMS &amp; Rejeneratif Frenleme</sub>
 </p>
 
+### 🩻 1.10 Tüm 3D Laboratuvarlarda Birleşik CAD Wireframe X-Ray Modu (9/9)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/dc_makine_3d_xray.png" alt="3D Fırçalı DC Makine X-Ray Kasa Görünümü" width="100%"><br>
+      <sub><b>3D Fırçalı DC Makine — X-Ray Kasa:</b> Şeffaf Boyunduruk İçinde Komütatör, Kıvılcım ve MNA Düzlemi</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/transformator_3d_v2_xray.png" alt="3D Güç Transformatörü V2 X-Ray Kazan Görünümü" width="100%"><br>
+      <sub><b>3D Güç Transformatörü V2 — X-Ray Kazan:</b> Şeffaf Dalga Kazan İçinde Nüve &amp; 3 Fazlı Akı Akışı</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/asenkron_motor_3d_xray.png" alt="3D Asenkron Motor V1 X-Ray Kasa Görünümü" width="100%"><br>
+      <sub><b>3D Asenkron Motor V1 — X-Ray Kasa:</b> CAD Wireframe Dış Gövde İçinde 3 Faz Sargılar &amp; Kloss</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/phased_array_3d_xray.png" alt="3D Phased Array AESA Anten X-Ray Şasi Görünümü" width="100%"><br>
+      <sub><b>3D Phased Array AESA — X-Ray Şasi:</b> Şeffaf Soğutucu &amp; Substrat İçinde 16 Koaksiyel Besleme Pini</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## ⚙️ 2. Elektrik Makineleri & Güç Sistemleri (6 Simülatör)
