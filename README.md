@@ -1,13 +1,13 @@
 # ⚡ Devrem Studio (EEM Rehber) — Architectural Showcase & Portfolio
 
 > **Elektrik-Elektronik Mühendisleri İçin Sıfır-Kurulum, Web & 3D WebGL Tabanlı Profesyonel Çalışma & Gelişim İstasyonu**  
-> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 55 interaktif simülatörünü, 3D WebGL elektrik makineleri laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
+> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 60 interaktif simülatörünü (51 IDE + 9 3D WebGL), 3D elektrik makineleri & radar/EV laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
 
 ---
 
 [![Showcase](https://img.shields.io/badge/Showcase-Official_Architecture_Portfolio-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/erkancmbz/Devrem-Showcase)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_WebGL_60FPS-f59e0b?style=for-the-badge&logo=threedotjs&logoColor=white)](simulators/asenkron_motor_3d_v2.html)
-[![Engineering Tools](https://img.shields.io/badge/Laboratory-55_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
+[![Engineering Tools](https://img.shields.io/badge/Laboratory-60_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
 [![Bologna Curriculum](https://img.shields.io/badge/Curriculum-8_Semesters_|_240_AKTS-10b981?style=for-the-badge&logo=gitbook&logoColor=white)](docs/OGRETICI_REHBER.md)
 [![Pure Vanilla Stack](https://img.shields.io/badge/Stack-HTML5_|_CSS3_|_Vanilla_JS-f59e0b?style=for-the-badge&logo=javascript&logoColor=white)](index.html)
 [![Android APK](https://img.shields.io/badge/Android_APK-v2.5.0_Offline-3DDC84?style=for-the-badge&logo=android&logoColor=white)](Devrem-v2.5.0.apk)
@@ -39,8 +39,8 @@
 </table>
 
 <p align="center">
-  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="55 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
-  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 9 EEM disiplini altında toplanmış 51 IDE aracı ve 4 bağımsız tam ekran 3D WebGL simülatörü.</sub>
+  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="Devrem 60 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
+  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> Son eklenen simülasyonlar ✨ YENİ rozetiyle en üstte; 9 EEM disiplini altında 51 IDE aracı ve 9 tam ekran 3D WebGL simülatörü.</sub>
 </p>
 
 ---
@@ -101,6 +101,36 @@
 
 <p align="center">
   <img src="docs/images/simulators/transformator_3d_desktop.png" alt="3D Transformatör V1 Masaüstü Laboratuvarı" width="900">
+</p>
+
+### 🆕 1.5 – 1.9 Yeni Eklenen 5 Tam Ekran 3D WebGL Laboratuvarı
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/senkron_makine_3d.png" alt="3D Senkron Makine Güç Açısı ve Kutup Atlaması" width="100%"><br>
+      <sub><b>1.5 3D Senkron Makine:</b> Çıkık/Silindirik Kutup, Güç Açısı $\delta$ Köprüsü &amp; Kutup Atlaması</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/snubber_termal_3d.png" alt="3D MOSFET RCD Snubber FLIR Termal X-Ray" width="100%"><br>
+      <sub><b>1.6 3D MOSFET + RCD Snubber FLIR Termal:</b> Isı Taşınımı ($Q_1 \to R_s$) &amp; Akım Parçacıkları</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/dc_makine_3d.png" alt="3D Fırçalı DC Makine Komütatör ve Kıvılcım" width="100%"><br>
+      <sub><b>1.7 3D Fırçalı DC Makine:</b> Bakır Komütatör, Endüvi Reaksiyonu (MNA), Kıvılcım &amp; Yardımcı Kutup</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/phased_array_3d.png" alt="3D Radar Phased Array AESA Beam Steering" width="100%"><br>
+      <sub><b>1.8 3D Radar / Phased Array AESA:</b> 4×4 Dizi, Elektronik Beam Steering &amp; 3D Işıma Lobu</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/simulators/ev_powertrain_3d.png" alt="3D Elektrikli Araç Güç Aktarma BMS ve Rejeneratif Frenleme" width="760"><br>
+  <sub><b>1.9 3D Elektrikli Araç (EV) Güç Aktarma &amp; BMS:</b> 400V/800V Mimari, 32-Hücre BMS &amp; Rejeneratif Frenleme</sub>
 </p>
 
 ---
