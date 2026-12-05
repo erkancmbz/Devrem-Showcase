@@ -1,13 +1,13 @@
 # ⚡ Devrem Studio (EEM Rehber) — Architectural Showcase & Portfolio
 
 > **Elektrik-Elektronik Mühendisleri İçin Sıfır-Kurulum, Web & 3D WebGL Tabanlı Profesyonel Çalışma & Gelişim İstasyonu**  
-> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 60 interaktif simülatörünü (51 IDE + 9 3D WebGL), 3D elektrik makineleri & radar/EV laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
+> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 63 interaktif simülatörünü (52 IDE + 11 3D WebGL), 3D elektrik makineleri & radar/EV/YG laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
 
 ---
 
 [![Showcase](https://img.shields.io/badge/Showcase-Official_Architecture_Portfolio-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/erkancmbz/Devrem-Showcase)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_WebGL_60FPS-f59e0b?style=for-the-badge&logo=threedotjs&logoColor=white)](simulators/asenkron_motor_3d_v2.html)
-[![Engineering Tools](https://img.shields.io/badge/Laboratory-60_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
+[![Engineering Tools](https://img.shields.io/badge/Laboratory-63_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
 [![Bologna Curriculum](https://img.shields.io/badge/Curriculum-8_Semesters_|_240_AKTS-10b981?style=for-the-badge&logo=gitbook&logoColor=white)](docs/OGRETICI_REHBER.md)
 [![Pure Vanilla Stack](https://img.shields.io/badge/Stack-HTML5_|_CSS3_|_Vanilla_JS-f59e0b?style=for-the-badge&logo=javascript&logoColor=white)](index.html)
 [![Android APK](https://img.shields.io/badge/Android_APK-v2.5.0_Offline-3DDC84?style=for-the-badge&logo=android&logoColor=white)](Devrem-v2.5.0.apk)
@@ -39,8 +39,8 @@
 </table>
 
 <p align="center">
-  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="Devrem 60 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
-  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> Son eklenen simülasyonlar ✨ YENİ rozetiyle en üstte; 9 EEM disiplini altında 51 IDE aracı ve 9 tam ekran 3D WebGL simülatörü.</sub>
+  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="Devrem 63 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
+  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 3D WebGL Stüdyo vitrini, tek tıkla <b>Labı Yeni Sekmede Aç</b> ve ✨ YENİ rozetiyle 52 IDE aracı + 11 tam ekran 3D WebGL simülatörü.</sub>
 </p>
 
 ---
@@ -133,7 +133,7 @@
   <sub><b>1.9 3D Elektrikli Araç (EV) Güç Aktarma &amp; BMS:</b> 400V/800V Mimari, 32-Hücre BMS &amp; Rejeneratif Frenleme</sub>
 </p>
 
-### 🩻 1.10 Tüm 3D Laboratuvarlarda Birleşik CAD Wireframe X-Ray Modu (9/9)
+### 🩻 1.10 Tüm 3D Laboratuvarlarda Birleşik CAD Wireframe X-Ray Modu (11/11) & 3D Stüdyo Kiti
 
 <table>
   <tr>
@@ -157,6 +157,36 @@
     </td>
   </tr>
 </table>
+
+### ⚡ 1.11 – 1.12 Yeni 3D Laboratuvarlar: Yüksek Gerilim / SF₆ Kesici, DC-DC X-Ray PCB & KVL Ok İzleme
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/yuksek_gerilim_3d.png" alt="3D Yüksek Gerilim Korona ve SF6 Kesici" width="100%"><br>
+      <sub><b>1.11 3D Yüksek Gerilim &amp; Şalt:</b> Pilon, Mor Korona Deşarjı, SF₆ Ark Söndürme &amp; Ferranti V(x)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/yuksek_gerilim_3d_xray.png" alt="3D Yüksek Gerilim X-Ray Şalt" width="100%"><br>
+      <sub><b>3D Yüksek Gerilim — X-Ray Şalt:</b> Şeffaf SF₆ Hücresi &amp; İzolatörler İçinde Bakır Kontak</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/dcdc_donusturucu_3d.png" alt="3D DC-DC Buck Boost H-Bridge PCB" width="100%"><br>
+      <sub><b>1.12 3D DC-DC Dönüştürücü PCB:</b> Buck / Boost / H-Bridge, DT / (1-D)T Çevrimi &amp; Osiloskop</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/dcdc_donusturucu_3d_xray.png" alt="3D DC-DC X-Ray PCB Görünümü" width="100%"><br>
+      <sub><b>3D DC-DC — X-Ray PCB:</b> Şeffaf MOSFET Çipi, Elektrolitik Kondansatör &amp; Ferrit Akısı</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/simulators/kvl_kcl_thevenin_ok_izleme.png" alt="KVL KCL Thevenin Adım Adım Ok İzleme Çözücüsü" width="840"><br>
+  <sub><b>🧭 İnteraktif Devre KVL / KCL / Thevenin &amp; Analog Ok İzleme Laboratuvarı:</b> Kaynaktan hedefe adım adım hareketli ok çizimi, 5 devre topolojisi, rastgele sınav üretici &amp; <b>Labı Yeni Sekmede Aç</b>.</sub>
+</p>
 
 ---
 
