@@ -1,13 +1,13 @@
 # ⚡ Devrem Studio (EEM Rehber) — Architectural Showcase & Portfolio
 
 > **Elektrik-Elektronik Mühendisleri İçin Sıfır-Kurulum, Web & 3D WebGL Tabanlı Profesyonel Çalışma & Gelişim İstasyonu**  
-> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 63 interaktif simülatörünü (52 IDE + 11 3D WebGL), 3D elektrik makineleri & radar/EV/YG laboratuvarlarını ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
+> *Bu depo, [Devrem (EEM Rehber)](https://github.com/erkancmbz/Devrem) projesinin mimarisini, 66 interaktif simülatörünü (52 IDE + 14 3D WebGL), 3D elektrik makineleri & kontrol/yarıiletken/mikro şebeke laboratuvarlarını, A4 PDF deney raporunu ve görsel galerisini sergileyen resmi vitrin (showcase) reposudur.*
 
 ---
 
 [![Showcase](https://img.shields.io/badge/Showcase-Official_Architecture_Portfolio-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/erkancmbz/Devrem-Showcase)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_WebGL_60FPS-f59e0b?style=for-the-badge&logo=threedotjs&logoColor=white)](simulators/asenkron_motor_3d_v2.html)
-[![Engineering Tools](https://img.shields.io/badge/Laboratory-63_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
+[![Engineering Tools](https://img.shields.io/badge/Laboratory-66_Simulators_%26_Tools-38bdf8?style=for-the-badge&logo=codepen&logoColor=white)](index.html)
 [![Bologna Curriculum](https://img.shields.io/badge/Curriculum-8_Semesters_|_240_AKTS-10b981?style=for-the-badge&logo=gitbook&logoColor=white)](docs/OGRETICI_REHBER.md)
 [![Pure Vanilla Stack](https://img.shields.io/badge/Stack-HTML5_|_CSS3_|_Vanilla_JS-f59e0b?style=for-the-badge&logo=javascript&logoColor=white)](index.html)
 [![Android APK](https://img.shields.io/badge/Android_APK-v2.5.0_Offline-3DDC84?style=for-the-badge&logo=android&logoColor=white)](Devrem-v2.5.0.apk)
@@ -39,8 +39,8 @@
 </table>
 
 <p align="center">
-  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="Devrem 63 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
-  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 3D WebGL Stüdyo vitrini, tek tıkla <b>Labı Yeni Sekmede Aç</b> ve ✨ YENİ rozetiyle 52 IDE aracı + 11 tam ekran 3D WebGL simülatörü.</sub>
+  <img src="docs/images/overview/portal_akademi_laboratuvar.png" alt="Devrem 66 Araçlık Mühendislik Laboratuvarı Kataloğu" width="900"><br>
+  <sub><b>Mühendislik Laboratuvarı &amp; İnovasyon Üssü:</b> 3D WebGL Stüdyo (14 Tam Ekran Lab) vitrini, tek tıkla <b>Labı Yeni Sekmede Aç</b>, <b>A4 PDF Rapor</b> ve ✨ YENİ rozetiyle 52 IDE aracı + 14 tam ekran 3D WebGL simülatörü.</sub>
 </p>
 
 ---
@@ -179,6 +179,36 @@
     <td align="center" width="50%">
       <img src="docs/images/simulators/dcdc_donusturucu_3d_xray.png" alt="3D DC-DC X-Ray PCB Görünümü" width="100%"><br>
       <sub><b>3D DC-DC — X-Ray PCB:</b> Şeffaf MOSFET Çipi, Elektrolitik Kondansatör &amp; Ferrit Akısı</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/pid_sarkac_3d.png" alt="3D Ters Sarkaç ve PID Kontrol Sistemleri Labı" width="100%"><br>
+      <sub><b>1.13 3D Ters Sarkaç &amp; PID Lab:</b> RK4 Dinamiği, Kₚ/Kᵢ/K_d, Dürtü +/- &amp; Canlı Osiloskop</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/pid_sarkac_3d_xray.png" alt="3D Ters Sarkaç X-Ray Şasi" width="100%"><br>
+      <sub><b>3D Ters Sarkaç — X-Ray Şasi:</b> Saydam Gövde İçinde DC Motor &amp; Optik Enkoder</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/mosfet_fizik_3d.png" alt="3D MOSFET ve PN Eklem Kanal Fiziği" width="100%"><br>
+      <sub><b>1.14 3D MOSFET &amp; PN Eklemi:</b> Dinamik Pinch-Off Kanalı, Depletion Bölgesi &amp; e⁻/h⁺ Akısı</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/mosfet_fizik_3d_xray.png" alt="3D MOSFET X-Ray Kristal" width="100%"><br>
+      <sub><b>3D MOSFET — X-Ray Kristal:</b> Şeffaf Silikon/SiO₂ İçinde Terslenme Dilimleri &amp; Taşıyıcılar</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/mikrosebeke_3d.png" alt="3D Akıllı Şebeke PV Rüzgar BESS" width="100%"><br>
+      <sub><b>1.15 3D Akıllı Mikro Şebeke:</b> 6× Güneş PV, PMSG Rüzgar Türbini, BESS &amp; Şebeke İhracı</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/simulators/mikrosebeke_3d_xray.png" alt="3D Akıllı Mikro Şebeke X-Ray" width="100%"><br>
+      <sub><b>3D Mikro Şebeke — X-Ray:</b> Rüzgar Nacelle Statoru, LiFePO₄ BESS Rafları &amp; IGBT Evirici</sub>
     </td>
   </tr>
 </table>

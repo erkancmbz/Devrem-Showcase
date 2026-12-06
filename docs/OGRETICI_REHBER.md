@@ -3,7 +3,7 @@
 > 📥 **PDF İndir:** Bu rehberi tüm görselleri, şemaları ve renkli devre grafikleriyle birlikte tam sayfa PDF kitapçığı olarak indirmek için:  
 > 👉 [Devrem_Ogretici_Rehber.pdf (12.9 MB)](../Devrem_Ogretici_Rehber.pdf) veya [docs/OGRETICI_REHBER.pdf](OGRETICI_REHBER.pdf)
 
-> Bu rehber, **Devrem Studio (EEM Rehber)** platformunda yer alan tüm sanal laboratuvar araçlarının (27 mühendislik aracı), 8 yarıyıl / 240 AKTS Bologna müfredatının, mikrodenetleyici pinout sisteminin ve interaktif simülatörlerin nasıl kullanılacağını adım adım açıklamaktadır.
+> Bu rehber, **Devrem Studio (EEM Rehber)** platformunda yer alan tüm **66 İnteraktif Simülatör & Aracı** (**52 HiDPI IDE Simülatörü + 14 Tam Ekran 3D WebGL CAD Laboratuvarı**), 8 yarıyıl / 240 AKTS Bologna müfredatını, mikrodenetleyici pinout sistemini ve A4 Üniversite Deney Raporu (PDF) dışa aktarım sistemini adım adım açıklamaktadır.
 
 ---
 
@@ -32,6 +32,10 @@
 22. [DC Motor & H-Bridge PWM Sürüş Simülasyonu](#22-dc-motor--h-bridge-pwm-sürüş-simülasyonu)
 23. [İnteraktif Eğri Takibi (Snapping) & HUD](#23-interaktif-eğri-takibi-snapping-hud-tooltip--dokunsal-simülasyon)
 24. [Mobil Uyumluluk & Android Uygulaması (Tam Ekran APK)](#24-mobil-uyumluluk--android-uygulaması-tam-ekran-apk)
+25. [3D Ters Sarkaç & PID Kontrol Sistemleri Labı](#25-3d-ters-sarkaç--pid-kontrol-sistemleri-labı)
+26. [3D Yarıiletken PN Eklemi & MOSFET Kanal Fiziği](#26-3d-yarıiletken-pn-eklemi--mosfet-kanal-fiziği)
+27. [3D Akıllı Şebeke (Microgrid) — Güneş PV + Rüzgar + Batarya](#27-3d-akıllı-şebeke-microgrid--güneş-pv--rüzgar--batarya)
+28. [A4 Üniversite Deney Raporu (PDF), 3D Studio Kit (42 Görev) & Çevrimdışı PWA (v12)](#28-a4-üniversite-deney-raporu-pdf-3d-studio-kit-42-görev--çevrimdışı-pwa-v12)
 
 ---
 
@@ -360,10 +364,55 @@ Devrem Studio, sadece masaüstü bilgisayarlarda değil; akıllı telefonlarda, 
 
 ---
 
-## 25. Yapay Sinir Ağları (YSA) Soru Çözüm & Eğitim Laboratuvarı
-* **Çok Katmanlı Tansig & SSE Hatası:** Gizli katman net girişleri ($I_{ij}$), hiperbolik tanjant ($\text{Tansig}$) çıkışları ($Out_{ij}$), bias ($b=-1$) katkıları ve hedef çıkışa göre karesel hata ($\text{SSE} = \frac{1}{2}(y-\bar{y})^2$) hesabını sınav kağıdı düzeninde adım adım gösterir.
-* **Poslin (ReLU) & Purelin 4-Katmanlı Ağ Analizi:** Negatif net girişlerin $\text{Poslin}(u) = \max(0, u)$ ile sıfırlanmasını ve çıkış katmanı aktivasyon karşılaştırmasını canlı şema üzerinde sunar.
-* **İterasyon İterasyon Delta Öğrenme:** 2., 3. ve 4. iterasyonlarda $w_{\text{yeni}} = w_{\text{eski}} + \eta \cdot \varepsilon \cdot x^j$ formülüyle ağırlık güncellemelerini takip eder.
-* **Geri Yayılım (Backpropagation):** Çıkış ve gizli katman yerel gradyanları ($\delta_{\text{çıkış}}, \delta_{\text{gizli}}$) üzerinden zincir kuralıyla ağırlıkları günceller ve yeni ileri yayılımda SSE hatasının düştüğünü ispatlar.
-* **Serbest YSA Tasarımcısı (`+Katman Ekle`):** Kullanıcıya kendi sınav sorusunu kurabilmesi için 1–6 katman arası dinamik katman ekleme, nöron sayısı (1–5) ve aktivasyon fonksiyonu seçme imkanı tanır.
+## 25. 3D Ters Sarkaç & PID Kontrol Sistemleri Labı
+
+Doğrusal ray üzerinde hareket eden araba-sarkaç (Cart-Pole) mekaniğini gerçek zamanlı 4. mertebeden Runge-Kutta (**RK4**, Δt = 2 ms) çözücüsü ile simüle eden tam ekran 3D WebGL kontrol laboratuvarıdır (`simulators/pid_sarkac_3d.html`).
+
+| İzometrik 3D Sarkaç & PID Osiloskop | X-Ray Şasi — Dahili DC Motor & Optik Enkoder |
+| :---: | :---: |
+| ![3D Ters Sarkaç ve PID Lab](images/simulators/pid_sarkac_3d.png) | ![3D Ters Sarkaç X-Ray Şasi](images/simulators/pid_sarkac_3d_xray.png) |
+
+* **Gerçek Zamanlı PID Parametreleri:** $K_p$, $K_i$, $K_d$, hedef referans açısı $\theta_{ref}$ ve uç kütle $m_p$ kaydırıcılarıyla kapalı çevrim performansı anlık test edilir.
+* **Hazır Rejimler & Dürtü Enjeksiyonu:** *İyi PID*, *Aşırı Salınım* ve *Ağır Sönümlü* ön ayarları ile `💨 Dürtü +` / `💨 Dürtü -` bozucu kuvvet butonları doğrudan mekaniğe darbe uygular.
+* **X-Ray Şasi (`X`):** Alüminyum araba gövdesi saydam CAD tel kafes (`EdgesGeometry`) görünümüne geçerek dahili bakır sargılı DC tahrik motorunu ve döner optik enkoder diskini açığa çıkarır.
+
+---
+
+## 26. 3D Yarıiletken PN Eklemi & MOSFET Kanal Fiziği
+
+Silikon kristal içi taşıyıcı davranışını hem **N-Kanal MOSFET** hem de **PN Eklem Diyot** modlarında üç boyutlu olarak görselleştiren yarıiletken fizik laboratuvarıdır (`simulators/mosfet_fizik_3d.html`).
+
+| N-Kanal MOSFET & Pinch-Off Kanalı | X-Ray Kristal — Taşıyıcılar & Terslenme Kanalı |
+| :---: | :---: |
+| ![3D MOSFET Kanal Fiziği](images/simulators/mosfet_fizik_3d.png) | ![3D MOSFET X-Ray Kristal](images/simulators/mosfet_fizik_3d_xray.png) |
+
+* **Dinamik Pinch-Off Modellemeleri:** $V_{GS} - V_{th}$ ve $V_{DS}$ değerleri değiştirildiğinde Kesim, Triyot (Lineer) ve Doyum (Pinch-Off) rejimleri arasında anlık geçiş yapılır; Drain ucundaki kanal büzülmesi 3D dilimlerle gösterilir.
+* **PN Eklem Diyot Modu:** İleri ve ters kutuplama altında $W(V_D)$ fakirleşme bölgesi genişlemesi/daralması ve $e^-$ / $h^+$ taşıyıcı sürüklenmesi izlenir.
+* **X-Ray Kristal (`X`):** P-Gövde ve N+ kuyular şeffaf tel kafes haline gelerek $\text{SiO}_2$ yalıtkanı altındaki elektron terslenme kanalını netleştirir.
+
+---
+
+## 27. 3D Akıllı Şebeke (Microgrid) — Güneş PV + Rüzgar + Batarya
+
+Yenilenebilir enerji kaynakları (**6× Güneş PV Paneli**, **3 Kanatlı Rüzgar Türbini PMSG**), **LiFePO₄ Batarya Depolama Ünitesi (BESS)**, çift yönlü **IGBT İnvertör** ve ana şebeke pilonu arasındaki enerji akışını modelleyen tam ekran mikro şebeke sahnesidir (`simulators/mikrosebeke_3d.html`).
+
+| 3D Akıllı Şebeke İzometrik Sahne | X-Ray Şebeke — PMSG Nacelle, BESS & İnvertör |
+| :---: | :---: |
+| ![3D Akıllı Mikro Şebeke](images/simulators/mikrosebeke_3d.png) | ![3D Akıllı Mikro Şebeke X-Ray](images/simulators/mikrosebeke_3d_xray.png) |
+
+* **Dinamik Bulut Gölgeleme & Dispatch EMS:** Bulut Gölgeleme anahtarı açıldığında PV üretimi %65 düşer; BESS bataryası şarj/deşarj yönünü tersine çevirerek tesis yükünü ve şebeke ithalat/ihracat dengesini korur.
+* **X-Ray Şebeke (`X`):** Rüzgar türbini nacelle kapağı içindeki bakır PMSG jeneratör statoru, BESS içindeki 4 adet SoC batarya rafı ve evirici IGBT bloğu tel kafes arkasından incelenir.
+
+---
+
+## 28. A4 Üniversite Deney Raporu (PDF), 3D Studio Kit (42 Görev) & Çevrimdışı PWA (v12)
+
+Tüm **66 İnteraktif Simülatör** (**52 IDE + 14 3D WebGL**), ortak mühendislik görev sistemi, PNG/PDF çıktı merkezi ve güncellenmiş çevrimdışı önbellek mimarisi ile donatılmıştır.
+
+![Mühendislik Laboratuvarı Kataloğu ve 3D WebGL Stüdyo](images/overview/portal_akademi_laboratuvar.png)
+
+* **A4 Üniversite Deney Raporu (`scripts/lab_pdf_report.js`):** Hem 2D IDE laboratuvarlarındaki **📄 A4 Deney Raporu (PDF)** butonundan hem de tüm 14 3D WebGL simülatörünün üst çubuğundaki **📄 PDF** (`D` kısayolu) butonundan öğrenci adı/numarası, ders/grup bilgileri düzenlenebilir, ayarlanan parametreler tablosu ve canlı sahne görüntüsü içeren baskıya hazır A4 deney raporu oluşturulur.
+* **14/14 3D WebGL Studio Kit (`scripts/sim3d_studio_kit.js`):** Toplam **42 adet canlı doğrulamalı mühendislik görevi** (her simülatörde 3 görev), filigranlı `📷 PNG` sahne dışa aktarımı (`P`) ve standart kısayol tuşları (`X`: X-Ray, `Space`: Duraklat, `R`: Kamera, `P`: PNG, `D`: A4 PDF, `G`: Görevler, `?`: Yardım) tüm 3D sahnelerde aktiftir.
+* **Çevrimdışı PWA (`sw.js` — `eem-rehber-v12`):** Ana sayfa, stiller, tüm 2D/3D modül scriptleri ve 14 tam ekran 3D simülatörün tamamı toplam **62 yerel önbellek varlığı** olarak Service Worker içerisine alınmıştır.
+
 
